@@ -20,7 +20,6 @@ _E = r"(?![a-z0-9])"
 GAP = r"(?:\s+\w+){0,3}\s+"
 GAP_LONG = r"(?:\s+\w+){0,6}\s+"
 
-
 def entry_to_regex(entry: str, deny: tuple[str, ...] = ()) -> str:
     parts = []
     for tok in entry.split():
@@ -36,7 +35,6 @@ def entry_to_regex(entry: str, deny: tuple[str, ...] = ()) -> str:
         piece += "".join(f"(?<!{d})" for d in deny)
         parts.append(piece)
     return r"\s+".join(parts)
-
 
 class Lexicons:
     def __init__(self, raw: dict[str, Any]):
@@ -73,7 +71,6 @@ class Lexicons:
     def expand(self, s: str) -> str:
         return _PLACE.sub(lambda m: self.alt(m.group(1), bool(m.group(2))), s)
 
-
 def compile_phrase(pattern: str, lex: Lexicons) -> re.Pattern:
     out: list[str] = []
     gap: str | bool = False
@@ -91,7 +88,6 @@ def compile_phrase(pattern: str, lex: Lexicons) -> re.Pattern:
         gap = False
         out.append(piece)
     return re.compile(_B + "".join(out) + _E)
-
 
 def compile_regex(pattern: str, lex: Lexicons) -> re.Pattern:
     return re.compile(_B + lex.expand(pattern) + _E)
