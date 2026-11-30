@@ -1,12 +1,9 @@
-# Список чатов (20–25). Публичные — по `username`, приватные — по числовому `id`.
-# Аккаунт юзербота должен уже состоять в этих чатах (автоматически он никуда не вступает).
-# ВАЖНО: если в title есть двоеточие, заключайте значение в кавычки: title: "Чат: пример".
 defaults:
-  notify_threshold: 50        # порог уведомления (0–100), потом меняется в боте
+  notify_threshold: 50
   max_sources: 25
-  backfill_hours: 0           # при первом запуске догружать N часов истории (0 = только новое)
-  notify_window_minutes: 720  # не уведомлять о находках старше N минут
-  default_language: ru        # ru | tk (любой файл из locales/)
+  backfill_hours: 0
+  notify_window_minutes: 720
+  default_language: ru
 
 sources:
   - username: russia_turkmens
@@ -31,7 +28,3 @@ sources:
     title: "Лебапские"
   - username: turkmenlere_komek
     title: "Türkmenlere kömek"
-
-  # Чат по числовому id (нужна версия userbot с поддержкой id; аккаунт уже состоит в чате):
-  # - id: -1001234567890
-  #   title: "Приватная группа"
