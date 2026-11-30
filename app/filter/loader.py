@@ -40,9 +40,9 @@ class RuleSet:
     cities: list[dict] = field(default_factory=list)
     patterns: dict = field(default_factory=dict)
     scoring: dict = field(default_factory=dict)
-    places: list[dict] = field(default_factory=list)       # метро/районы для определения города (places*.json)
-    topics: dict = field(default_factory=dict)             # настройки тем (topics*.json: settings/topics/group_caps)
-    topic_rules: list[dict] = field(default_factory=list)  # правила тем (topics*.json: rules)
+    places: list[dict] = field(default_factory=list)
+    topics: dict = field(default_factory=dict)
+    topic_rules: list[dict] = field(default_factory=list)
     mtimes: dict[str, float] = field(default_factory=dict)
 
 
