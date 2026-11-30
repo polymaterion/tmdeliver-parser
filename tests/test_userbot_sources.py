@@ -1,4 +1,3 @@
-"""Поиск приватного чата по числовому id среди диалогов аккаунта (без сети, на заглушках)."""
 import asyncio
 from types import SimpleNamespace
 
