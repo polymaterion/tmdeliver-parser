@@ -1,4 +1,3 @@
-"""Хэши для обнаружения дубликатов: точный (по скелету) и нечёткий (simhash)."""
 from __future__ import annotations
 
 import hashlib
@@ -9,7 +8,6 @@ def text_hash(skeleton_text: str) -> str:
     return hashlib.sha1(skeleton_text.encode()).hexdigest()
 
 def simhash(skeleton_text: str) -> int:
-    """64-бит simhash по 2-граммам слов; возвращает знаковое int64 (под BIGINT)."""
     toks = skeleton_text.split()
     grams = [" ".join(toks[i : i + 2]) for i in range(max(1, len(toks) - 1))] or [""]
     v = [0] * 64
@@ -24,7 +22,6 @@ def hamming(a: int, b: int) -> int:
     return ((a ^ b) & _MASK).bit_count()
 
 def signature(text: str) -> tuple[str, str, int]:
-    """(скелет, точный хэш, simhash) для любого текста: телефоны и «Имя:» в начале не учитываются."""
     from .normalize import extract_phones, skeleton, strip_speaker
     sk = skeleton(extract_phones(strip_speaker(text or ""))[0])
     return sk, text_hash(sk), simhash(sk)
