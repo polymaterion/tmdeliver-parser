@@ -12,7 +12,7 @@ from .normalize import skeleton
 @dataclass
 class DateHit:
     raw: str
-    kind: str  # exact | day_only | relative
+    kind: str
     day: int | None = None
     month: int | None = None
     year: int | None = None
