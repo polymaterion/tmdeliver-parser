@@ -1,4 +1,3 @@
-"""Индекс городов/стран: точное совпадение с суффиксами падежей + нечёткое (опечатки)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
