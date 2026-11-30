@@ -126,9 +126,12 @@ def test_open_list_is_paged_with_roles():
     assert st.job["total_hint"] == 450 and st.job["chat_title"] == "Тест"
 
 
-def test_requester_must_be_chat_admin():
+def test_requester_does_not_need_to_be_chat_admin():
+    # Админство пользователя в целевом чате не требуется: доступ к команде
+    # ограничивается ADMIN_IDS на стороне бота.
     st = asyncio.run(run(FakeClient([(u, "member") for u in users(5)], admins=(99,)), job()))
-    assert st.job["status"] == "failed" and "не админ" in st.job["error"] and not st.rows
+    assert st.job["status"] == "done" and len(st.rows) == 5
+    assert st.job["error"] is None
 
 
 def test_hidden_list_note_and_all_mode_falls_back_to_messages():
