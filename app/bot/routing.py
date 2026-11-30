@@ -79,7 +79,7 @@ async def deliver_pending(bot: Bot, pool, cfg: dict, limit: int = 10) -> int:
             attempts = d["attempts"] + 1
             await pool.execute("UPDATE deliveries SET attempts=$2, error=$3, status=CASE WHEN $2 >= $4 THEN 'failed' ELSE 'pending' END WHERE id=$1",
                                d["id"], attempts, err, max_attempts)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             log.exception("ошибка доставки delivery=%s", d["id"])
             await pool.execute("UPDATE deliveries SET attempts=attempts+1, error=$2 WHERE id=$1", d["id"], type(e).__name__)
         await asyncio.sleep(interval)
@@ -100,6 +100,6 @@ async def router_loop(bot: Bot, pool, cfg: dict, rules_dir: str) -> None:
             did += await deliver_pending(bot, pool, cfg)
             if not did:
                 await asyncio.sleep(2)
-        except Exception:  # noqa: BLE001
+        except Exception:
             log.exception("ошибка цикла роутера")
             await asyncio.sleep(10)
