@@ -10,12 +10,10 @@ from app.filter.engine import FilterEngine, fingerprint
 
 log = logging.getLogger(__name__)
 
-
 def hash_sender(salt: str, sender_id: int | None) -> str | None:
     if sender_id is None:
         return None
     return hashlib.sha256(f"{salt}|{sender_id}".encode()).hexdigest()[:32]
-
 
 async def find_duplicate(conn, a, fp: str | None) -> int | None:
     row = await conn.fetchrow(
@@ -35,7 +33,6 @@ async def find_duplicate(conn, a, fp: str | None) -> int | None:
                 return r["id"]
     return None
 
-
 async def process(pool, engine: FilterEngine, *, salt: str, store_min: int, source_id: int | None,
                   chat_id: int, chat_title: str | None, message_id: int, link: str | None,
                   sender_id: int | None, text: str, sent_at: datetime, get_profile=None) -> str:
@@ -45,10 +42,10 @@ async def process(pool, engine: FilterEngine, *, salt: str, store_min: int, sour
         return "skip"
     sender_hash = hash_sender(salt, sender_id)
     profile_url = None
-    if get_profile is not None:           # профиль запрашиваем только для сохраняемых сообщений
+    if get_profile is not None:
         try:
             profile_url = await get_profile()
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             log.warning("не удалось получить профиль автора: %s", type(e).__name__)
     fp = fingerprint(a, salt, sender_hash)
     async with pool.acquire() as conn:
