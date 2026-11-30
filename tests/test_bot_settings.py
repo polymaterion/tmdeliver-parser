@@ -1,4 +1,3 @@
-"""Экран настроек и смена языка (раньше падали: переменная Fluent $lang конфликтовала с параметром T)."""
 import asyncio
 
 import pytest
@@ -8,7 +7,6 @@ from app.common.config import load_chats_config
 from app.common.i18n import I18n
 
 class FakePool:
-    """Минимальная заглушка БД: настройки пустые (берутся значения по умолчанию), язык — ru."""
     async def fetchrow(self, sql, *a):
         return {"lang": "ru"} if "bot_users" in sql else None
 
