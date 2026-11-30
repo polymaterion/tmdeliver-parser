@@ -1,4 +1,3 @@
-"""Детерминированный фильтр объявлений о поездках в/из Туркменистана. Без ИИ и сети."""
 from __future__ import annotations
 
 import hashlib
@@ -259,7 +258,6 @@ class FilterEngine:
         return "from_tm" if h.hint == "from" else "to_tm" if h.hint == "to" else "unknown"
 
 def fingerprint(analysis: Analysis, salt: str, sender_key: str | None = None) -> str | None:
-    """Ключ «один и тот же человек/поездка»: телефоны+маршрут+дата (или отправитель)."""
     ident = ",".join(sorted(analysis.phones)) or (sender_key or "")
     if not ident or not (analysis.route or analysis.date_iso):
         return None
