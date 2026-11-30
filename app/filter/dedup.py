@@ -5,10 +5,8 @@ import hashlib
 
 _MASK = (1 << 64) - 1
 
-
 def text_hash(skeleton_text: str) -> str:
     return hashlib.sha1(skeleton_text.encode()).hexdigest()
-
 
 def simhash(skeleton_text: str) -> int:
     """64-бит simhash по 2-граммам слов; возвращает знаковое int64 (под BIGINT)."""
@@ -22,10 +20,8 @@ def simhash(skeleton_text: str) -> int:
     out = sum(1 << i for i in range(64) if v[i] > 0)
     return out - (1 << 64) if out >= (1 << 63) else out
 
-
 def hamming(a: int, b: int) -> int:
     return ((a ^ b) & _MASK).bit_count()
-
 
 def signature(text: str) -> tuple[str, str, int]:
     """(скелет, точный хэш, simhash) для любого текста: телефоны и «Имя:» в начале не учитываются."""
