@@ -1,4 +1,3 @@
-"""Воркер реестра участников на заглушках Telegram и хранилища (Telegram в тестах недоступен)."""
 import asyncio
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
