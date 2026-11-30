@@ -54,4 +54,4 @@ def test_profile_link():
     assert profile_link("ivan_k", 5) == "https://t.me/ivan_k"
     assert profile_link(None, 12345) == "tg://user?id=12345"
     assert profile_link(None, None) is None
-    assert profile_link(None, -100123) is None      # каналы/анонимные админы
+    assert profile_link(None, -100123) is None
