@@ -1,4 +1,3 @@
-"""python -m app.tools.analyze_file corpus.txt [--rules rules] — прогнать файл (сообщения через пустую строку)."""
 import argparse
 import re
 from datetime import datetime, timezone
