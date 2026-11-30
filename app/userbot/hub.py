@@ -65,7 +65,7 @@ async def hub_loop(ub) -> None:
                     log.warning("FloodWait при пересылке в хаб: %ss", e.seconds)
                     await asyncio.sleep(e.seconds + 1)
                     break
-                except Exception as e:  # noqa: BLE001
+                except Exception as e:
                     attempts = r["hub_attempts"] + 1
                     log.warning("пересылка в хаб не удалась id=%s: %s %s", r["id"], type(e).__name__, str(e)[:100])
                     await pool.execute(
@@ -74,6 +74,6 @@ async def hub_loop(ub) -> None:
                 await asyncio.sleep(interval)
         except FloodWaitError as e:
             await asyncio.sleep(e.seconds + 1)
-        except Exception:  # noqa: BLE001
+        except Exception:
             log.exception("ошибка цикла пересылки в хаб")
             await asyncio.sleep(10)
