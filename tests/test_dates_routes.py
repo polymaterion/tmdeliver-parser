@@ -47,7 +47,7 @@ def test_route_direction(engine, text, route, direction):
 
 def test_typo_city_fuzzy(engine):
     r = engine.analyze("Лечу в Ashhabadd завтра, могу взять документы", now=NOW)
-    # опечатка → нечёткое совпадение считается слабым признаком, но с намерением проходит
+
     assert r.gate
 
 
