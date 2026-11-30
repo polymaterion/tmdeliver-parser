@@ -34,7 +34,7 @@ def test_private_chat_found_by_full_and_short_id():
         b._numeric_refs = [ref]
         ent = asyncio.run(b._entity_by_id(int(ref)))
         assert ent.id == 1234567890
-        assert list(b._dialogs) == [-1001234567890]   # чужие диалоги не запоминаются
+        assert list(b._dialogs) == [-1001234567890]
 
 
 def test_unknown_private_chat_gives_clear_error():
