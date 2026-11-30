@@ -1,4 +1,3 @@
-"""Бот управления и уведомлений (aiogram 3). Доступ — только для ADMIN_IDS."""
 from __future__ import annotations
 
 import asyncio
@@ -49,7 +48,6 @@ async def lang_of(uid: int, code: str | None = None) -> str:
     return lang
 
 async def safe_edit_text(c: CallbackQuery, text: str, kb=None) -> None:
-    """Правка сообщения без падений: «message is not modified» и прочие отказы Telegram не должны оставлять кнопку «висеть»."""
     try:
         await c.message.edit_text(text, reply_markup=kb)
     except TelegramBadRequest as e:
@@ -257,7 +255,6 @@ async def cmd_diag(m: Message):
 
 @router.message(Command("here"))
 async def cmd_here(m: Message):
-    """Скрытая служебная команда: показывает id чата и топика (для config/routes.yml). В группе: /here@имя_бота."""
     thread = m.message_thread_id if m.is_topic_message else None
     await m.answer(f"chat_id: <code>{m.chat.id}</code>\nthread_id: <code>{thread if thread else '-'}</code>")
 
@@ -293,7 +290,6 @@ async def cmd_test(m: Message, command: CommandObject):
 
 @router.callback_query()
 async def cb_unknown(c: CallbackQuery):
-    """Кнопки удалённых функций (например, «Контакт» в старых уведомлениях) — просто снимаем «часики»."""
     await c.answer()
 
 @router.error()
@@ -310,8 +306,6 @@ async def on_error(event: ErrorEvent) -> bool:
 _TAG = re.compile(r"<[^>]+>")
 
 async def _deliver(bot: Bot, uid: int, m: dict, lang: str):
-    """Отправка с запасными вариантами: Telegram может отклонить кнопку «Профиль»
-    (tg://user?id=… при закрытой приватности автора) или HTML-разметку — тогда шлём проще."""
     i18n = S["i18n"]
     text = render_match(i18n, lang, m)
     attempts = [
