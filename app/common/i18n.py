@@ -1,4 +1,3 @@
-"""Локализация на стандартном формате Fluent (.ftl): locales/<код>.ftl. Новый язык = новый файл."""
 from __future__ import annotations
 
 import logging
