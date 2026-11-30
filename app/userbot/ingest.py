@@ -1,4 +1,3 @@
-"""Единый поток: каждое уникальное сообщение -> таблица messages (очередь на пересылку в хаб). Без Telethon."""
 from __future__ import annotations
 
 import logging
