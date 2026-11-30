@@ -1,5 +1,3 @@
-"""Роутер: классифицирует сообщения из хаба по темам и пересылает ИЗ ХАБА в нужные чаты/топики
-(пересылка из хаба сохраняет плашку «Переслано от» с автором исходного сообщения)."""
 from __future__ import annotations
 
 import asyncio
@@ -17,8 +15,6 @@ log = logging.getLogger("bot.routing")
 TOPIC_TITLES = {"jobs": "Работа", "housing": "Жильё", "rides": "Попутчики и такси"}
 
 def match_routes(routes: list[dict], topic: str | None, city: str | None, unknown_city: str = "skip") -> list[dict]:
-    """Маршруты, подходящие сообщению. Маршрут с city требует совпадения города; при неизвестном
-    городе сообщение уходит в такие маршруты только если unknown_city: any."""
     if not topic:
         return []
     out = []
@@ -30,7 +26,6 @@ def match_routes(routes: list[dict], topic: str | None, city: str | None, unknow
     return out
 
 async def classify_pending(pool, te: TopicEngine, cfg: dict, limit: int = 30) -> int:
-    """Берёт из очереди сообщения, уже пересланные в хаб; классифицирует и создаёт задания на доставку."""
     n = 0
     async with pool.acquire() as conn:
         async with conn.transaction():
