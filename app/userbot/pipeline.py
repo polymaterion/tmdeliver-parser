@@ -1,4 +1,3 @@
-"""Обработка одного сообщения: фильтр -> дубликаты -> запись в БД. Не зависит от Telethon."""
 from __future__ import annotations
 
 import hashlib
