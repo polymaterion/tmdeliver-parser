@@ -1,4 +1,3 @@
-"""PostgreSQL: пул соединений, SQL-миграции (с advisory lock), настройки."""
 from __future__ import annotations
 
 import json
