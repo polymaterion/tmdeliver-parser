@@ -1,8 +1,3 @@
-"""Классификатор тем (работа / жильё / попутчики и такси) и определение города. Без ИИ и сети.
-
-Использует те же словари и «скелет» текста, что и фильтр попутчиков. Правила — rules/topics.json,
-слова — rules/lexicons*.json, метро и районы — rules/places.json (всё правится без изменения кода).
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -74,8 +69,6 @@ class TopicEngine:
         return bool(self.base_dir) and mtimes(self.base_dir) != self._mt
 
     def detect_city(self, tokens: list[str], default: str | None = None) -> tuple[str | None, str]:
-        """СПб побеждает, если упомянут (город, метро или район); иначе другой город России из текста;
-        иначе город чата-источника (default)."""
         spb = False
         others: list[str] = []
         for h in self.cities.find(tokens):
