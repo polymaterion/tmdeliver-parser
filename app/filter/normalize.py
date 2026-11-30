@@ -9,18 +9,18 @@ import re
 import unicodedata
 
 _MAP = {
-    # туркменская латиница
+
     "ş": "sh", "ç": "ch", "ž": "zh", "ý": "y", "ä": "a", "ö": "o", "ü": "u", "ň": "n", "ń": "n",
     "ı": "i", "ğ": "g", "ə": "a",
-    # туркменская/узбекская/таджикская кириллица
+
     "ә": "a", "ө": "o", "ү": "u", "ң": "n", "җ": "zh", "ҥ": "n", "ў": "u", "ғ": "g", "қ": "k",
     "ҳ": "h", "ӣ": "i", "ӯ": "u",
-    # русская кириллица
+
     "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e", "ж": "zh", "з": "z",
     "и": "i", "й": "y", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r",
     "с": "s", "т": "t", "у": "u", "ф": "f", "х": "h", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "sh",
     "ъ": "", "ь": "", "ы": "y", "э": "e", "ю": "yu", "я": "ya",
-    # апострофы внутри слов
+
     "'": "", "’": "", "ʼ": "", "`": "", "´": "",
 }
 _DIGRAPHS = (("sh", "s"), ("ch", "c"), ("zh", "j"), ("kh", "h"), ("ts", "c"))
@@ -33,16 +33,13 @@ _SPACES = re.compile(r"\s+")
 _SPEAKER = re.compile(r"^[^\n:]{1,30}:[ \t]*\n")
 _PHONE = re.compile(r"(?<![\w])\+?\d[\d\s\-()]{7,}\d(?!\w)")
 
-
 _CAMEL = re.compile(r"(?<=[a-zа-яё])(?=[A-ZА-ЯЁ])")
 
-
 def _prep(text: str) -> str:
-    t = _CAMEL.sub(" ", unicodedata.normalize("NFKC", text)).lower()   # «ДашогузАшхабад» -> «дашогуз ашхабад»   # NFKC: «𝐊𝐚𝐳𝐚𝐧» (жирный математический шрифт) -> «kazan»
+    t = _CAMEL.sub(" ", unicodedata.normalize("NFKC", text)).lower()
     t = "".join(_MAP.get(ch, ch) for ch in t)
     t = unicodedata.normalize("NFKD", t)
     return "".join(c for c in t if not unicodedata.combining(c))
-
 
 def skeleton(text: str) -> str:
     """Текст -> «скелет»: латиница a-z, цифры, разделитель дат только между цифрами."""
@@ -57,11 +54,9 @@ def skeleton(text: str) -> str:
     t = _DL.sub(" ", t)
     return _SPACES.sub(" ", t).strip()
 
-
 def strip_speaker(text: str) -> str:
     """Убирает строку вида «Имя Фамилия:» в начале (артефакт пересылки/экспорта)."""
     return _SPEAKER.sub("", text, count=1)
-
 
 def extract_phones(text: str) -> tuple[str, list[str]]:
     """Вырезает телефоны (>=9 цифр) и возвращает (текст_без_телефонов, [цифры])."""
