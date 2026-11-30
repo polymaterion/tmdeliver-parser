@@ -45,10 +45,10 @@ async def process(pool, engine: FilterEngine, *, salt: str, store_min: int, sour
         return "skip"
     sender_hash = hash_sender(salt, sender_id)
     profile_url = None
-    if get_profile is not None:           # профиль запрашиваем только для сохраняемых сообщений
+    if get_profile is not None:
         try:
             profile_url = await get_profile()
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             log.warning("не удалось получить профиль автора: %s", type(e).__name__)
     fp = fingerprint(a, salt, sender_hash)
     async with pool.acquire() as conn:
