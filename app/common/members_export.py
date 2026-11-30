@@ -1,4 +1,3 @@
-"""CSV-реестр участников: дубли по имени, защита от «формул» в Excel, хеширование id. Без Telegram и БД."""
 from __future__ import annotations
 
 import csv
@@ -12,11 +11,9 @@ COLUMNS = ["user_id", "username", "first_name", "last_name", "role", "is_bot", "
            "joined_at", "source", "msg_count", "last_msg_at", "dup_group"]
 
 def hash_id(salt: str, user_id: int) -> str:
-    """Та же формула, что у хешей авторов в таблице matches (чтобы id можно было сопоставить)."""
     return hashlib.sha256(f"{salt}|{user_id}".encode()).hexdigest()[:32]
 
 def _safe(v) -> str:
-    """Ячейки, начинающиеся с = + - @, Excel принимает за формулу; имена задаёт пользователь Telegram."""
     s = "" if v is None else str(v)
     return "'" + s if s[:1] in ("=", "+", "-", "@", "\t", "\r") else s
 
@@ -24,7 +21,6 @@ def _fmt(dt: datetime | None) -> str:
     return dt.strftime("%Y-%m-%d %H:%M") if dt else ""
 
 def dup_groups(rows: list[dict]) -> dict[int, int]:
-    """user_id -> номер группы дублей (одинаковые имя+фамилия в любой раскладке/написании; от 2 аккаунтов)."""
     by_key: dict[str, list[int]] = {}
     for r in rows:
         if r.get("is_deleted"):
@@ -48,7 +44,6 @@ def source_of(r: dict) -> str:
     return "участник" if r.get("in_members") else "автор (в списке не найден)"
 
 def build_csv(rows: list[dict], *, salt: str = "", hash_ids: bool = False) -> bytes:
-    """CSV в UTF-8 с BOM, разделитель «;» (так его открывает русский Excel; Google Таблицы тоже понимают)."""
     groups = dup_groups(rows)
     buf = io.StringIO()
     w = csv.writer(buf, delimiter=";", lineterminator="\r\n")
