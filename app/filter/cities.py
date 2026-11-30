@@ -22,7 +22,7 @@ class CityHit:
     end: int
     weak: bool
     fuzzy: bool
-    hint: str | None  # 'from' | 'to' | None
+    hint: str | None
 
 
 @dataclass(frozen=True)
