@@ -8,7 +8,6 @@ from fluent.runtime import FluentBundle, FluentResource
 
 log = logging.getLogger(__name__)
 
-
 class I18n:
     def __init__(self, directory: str, default: str = "ru"):
         self.dir = Path(directory)
