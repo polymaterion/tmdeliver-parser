@@ -1,8 +1,3 @@
-"""Нормализация текста до единого «скелета» (латиница, фонетическое сворачивание).
-
-Русский, туркменский (латиница/кириллица), транслит и опечатки приводятся к одной форме,
-поэтому словари можно писать в любом из написаний: загрузчик пропускает их через ту же функцию.
-"""
 from __future__ import annotations
 
 import re
@@ -42,7 +37,6 @@ def _prep(text: str) -> str:
     return "".join(c for c in t if not unicodedata.combining(c))
 
 def skeleton(text: str) -> str:
-    """Текст -> «скелет»: латиница a-z, цифры, разделитель дат только между цифрами."""
     t = _prep(text)
     t = _NONALNUM.sub(" ", t)
     t = _RUN.sub(r"\1", t)
@@ -55,11 +49,9 @@ def skeleton(text: str) -> str:
     return _SPACES.sub(" ", t).strip()
 
 def strip_speaker(text: str) -> str:
-    """Убирает строку вида «Имя Фамилия:» в начале (артефакт пересылки/экспорта)."""
     return _SPEAKER.sub("", text, count=1)
 
 def extract_phones(text: str) -> tuple[str, list[str]]:
-    """Вырезает телефоны (>=9 цифр) и возвращает (текст_без_телефонов, [цифры])."""
     phones: list[str] = []
 
     def repl(m: re.Match) -> str:
