@@ -10,13 +10,11 @@ import asyncpg
 log = logging.getLogger(__name__)
 _LOCK = 727001
 
-
 async def create_pool(dsn: str) -> asyncpg.Pool:
     async def init(conn):
         await conn.set_type_codec("jsonb", encoder=json.dumps, decoder=json.loads, schema="pg_catalog")
 
     return await asyncpg.create_pool(dsn, min_size=1, max_size=5, init=init)
-
 
 async def migrate(pool: asyncpg.Pool, directory: str) -> None:
     files = sorted(Path(directory).glob("*.sql"))
@@ -35,11 +33,9 @@ async def migrate(pool: asyncpg.Pool, directory: str) -> None:
         finally:
             await conn.execute("SELECT pg_advisory_unlock($1)", _LOCK)
 
-
 async def get_setting(pool, key: str, default=None):
     row = await pool.fetchrow("SELECT value FROM settings WHERE key=$1", key)
     return row["value"] if row else default
-
 
 async def set_setting(pool, key: str, value) -> None:
     await pool.execute(
