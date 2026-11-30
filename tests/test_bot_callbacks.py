@@ -1,4 +1,3 @@
-"""Кнопки под уведомлением не должны «зависать»: всегда отвечаем на нажатие, даже при отказе Telegram."""
 import asyncio
 from types import SimpleNamespace
 
@@ -20,7 +19,6 @@ class FakePool:
     async def execute(self, sql, *a): self.sql.append(sql)
 
 def _three_button_markup():
-    """Уведомление БЕЗ кнопки профиля (Telegram её отклонил при отправке) — 3 кнопки."""
     return Kb(inline_keyboard=[
         [Btn(text="👍 Полезно", callback_data="fb:1:u"), Btn(text="👎 Не релевантно", callback_data="fb:1:i")],
         [Btn(text="💬 Сообщение", url="https://t.me/c/1/2")]])
