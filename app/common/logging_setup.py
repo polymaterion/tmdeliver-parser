@@ -7,7 +7,6 @@ _PATTERNS = [
     (re.compile(r"\+?\d[\d\s\-()]{8,}\d"), "<number>"),
 ]
 
-
 class RedactFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
         msg = record.getMessage()
@@ -15,7 +14,6 @@ class RedactFilter(logging.Filter):
             msg = rx.sub(rep, msg)
         record.msg, record.args = msg, ()
         return True
-
 
 def setup_logging(level: str = "INFO") -> None:
     h = logging.StreamHandler()
