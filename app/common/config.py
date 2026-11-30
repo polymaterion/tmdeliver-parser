@@ -1,4 +1,3 @@
-"""Конфигурация: секреты — из переменных окружения, список чатов — из config/chats.yml."""
 from __future__ import annotations
 
 import os
@@ -7,13 +6,11 @@ from pathlib import Path
 
 import yaml
 
-
 def _env(name: str, default: str | None = None, required: bool = False) -> str:
     v = os.environ.get(name, default)
     if required and not v:
         raise RuntimeError(f"Не задана переменная окружения {name}")
     return v or ""
-
 
 @dataclass
 class Settings:
@@ -30,7 +27,6 @@ class Settings:
     tg_session_path: str = "/secrets/userbot"
     bot_token: str = ""
     admin_ids: list[int] = field(default_factory=list)
-
 
 def load_settings(need_userbot: bool = False, need_bot: bool = False) -> Settings:
     s = Settings(
@@ -52,7 +48,6 @@ def load_settings(need_userbot: bool = False, need_bot: bool = False) -> Setting
         s.admin_ids = [int(x) for x in _env("ADMIN_IDS", required=True).replace(" ", "").split(",") if x]
     return s
 
-
 def load_chats_config(path: str) -> dict:
     p = Path(path)
     data = yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else {}
@@ -66,24 +61,21 @@ def load_chats_config(path: str) -> dict:
     data.setdefault("sources", [])
     return data
 
-
 def load_routes(path: str) -> dict:
-    """Хаб и маршруты (config/routes.yml). Нет файла или hub.chat_id — единый поток выключен,
-    система работает как раньше (только фильтр попутчиков)."""
     p = Path(path)
     data = (yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else None) or {}
     hub = data.setdefault("hub", {}) or {}
     data["hub"] = hub
     hub["chat_id"] = int(hub["chat_id"]) if hub.get("chat_id") else None
-    hub.setdefault("interval_seconds", 3)        # пауза между пересылками в хаб (лимиты Telegram)
-    hub.setdefault("max_age_hours", 24)          # старше — в хаб уже не пересылаем
+    hub.setdefault("interval_seconds", 3)
+    hub.setdefault("max_age_hours", 24)
     data.setdefault("dedup_days", 14)
     data.setdefault("min_chars", 8)
     r = data.setdefault("router", {}) or {}
     data["router"] = r
-    r.setdefault("interval_seconds", 3)          # пауза между отправками в целевые чаты
+    r.setdefault("interval_seconds", 3)
     r.setdefault("max_attempts", 3)
-    r.setdefault("unknown_city", "skip")         # skip | any
+    r.setdefault("unknown_city", "skip")
     routes = []
     for item in data.get("routes") or []:
         dest = item.get("dest") or {}

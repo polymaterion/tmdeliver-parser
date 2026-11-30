@@ -1,4 +1,3 @@
-"""Локализация на стандартном формате Fluent (.ftl): locales/<код>.ftl. Новый язык = новый файл."""
 from __future__ import annotations
 
 import logging
@@ -7,7 +6,6 @@ from pathlib import Path
 from fluent.runtime import FluentBundle, FluentResource
 
 log = logging.getLogger(__name__)
-
 
 class I18n:
     def __init__(self, directory: str, default: str = "ru"):

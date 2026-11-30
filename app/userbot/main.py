@@ -1,4 +1,3 @@
-"""Юзербот: слушает только перечисленные публичные чаты и передаёт сообщения в фильтр."""
 from __future__ import annotations
 
 import asyncio
@@ -27,7 +26,6 @@ from app.userbot.pipeline import process
 log = logging.getLogger("userbot")
 _USERNAME = re.compile(r"^(?:https?://)?(?:t\.me/)?@?([A-Za-z][A-Za-z0-9_]{3,31})/?$")
 
-
 class Userbot:
     def __init__(self, settings, chats_cfg):
         self.s = settings
@@ -35,21 +33,20 @@ class Userbot:
         self.engine = FilterEngine.from_dir(settings.rules_dir)
         self.pool = None
         self.client: TelegramClient | None = None
-        self.sources: dict[int, dict] = {}          # chat_id -> {id, title, username, entity}
-        self.watermark: dict[int, int] = {}          # chat_id -> последний обработанный message_id
+        self.sources: dict[int, dict] = {}
+        self.watermark: dict[int, int] = {}
         self._dirty: set[int] = set()
         self.seen: OrderedDict[tuple[int, int], None] = OrderedDict()
         self.counters = {"seen": 0, "stored": 0, "last_msg_ts": None}
         self._total_enabled = 0
-        self._dialogs: dict[int, object] = {}        # кэш peer_id -> entity (только для поиска по числовому id)
+        self._dialogs: dict[int, object] = {}
         self._dialogs_at = -1e9
         self._numeric_refs: list[str] = []
-        self.routes = load_routes(getattr(settings, "routes_path", "config/routes.yml"))       # хаб и маршруты (config/routes.yml)
-        self.hub = None                                       # entity хаб-группы (после resolve_hub)
-        # чаты, которые никогда не читаем как источники: хаб и целевые чаты (иначе будет петля)
+        self.routes = load_routes(getattr(settings, "routes_path", "config/routes.yml"))
+        self.hub = None
+
         self._skip_chats = ({self.routes["hub"]["chat_id"]} | {r["chat_id"] for r in self.routes["routes"]}) - {None}
 
-    # ---------------- источники ----------------
     async def seed_sources(self) -> None:
         for item in self.cfg["sources"]:
             ref = str(item.get("username") or item.get("id") or "").lstrip("@")
@@ -61,8 +58,6 @@ class Userbot:
                 ref, item.get("title"), bool(item.get("enabled", True)), str(item["city"]) if item.get("city") else None)
 
     async def _entity_by_id(self, num: int):
-        """Чат по числовому id (в т.ч. приватный), если аккаунт в нём состоит.
-        Список диалогов читается только чтобы найти ЗАПРОШЕННЫЙ id; остальные диалоги отбрасываются."""
         wanted = {num} | ({int("-100" + str(num))} if num > 0 else set())
         for attempt in (0, 1):
             for pid in wanted:
@@ -81,14 +76,13 @@ class Userbot:
         raise ValueError("чат не найден среди диалогов аккаунта (вступите в него)")
 
     async def resolve_hub(self) -> None:
-        """Находит хаб-группу среди диалогов аккаунта (аккаунт должен в ней состоять)."""
         hid = self.routes["hub"]["chat_id"]
         self._numeric_refs.append(str(hid))
-        self._dialogs_at = -1e9                      # принудительно перечитать диалоги: хаба в кэше ещё нет
+        self._dialogs_at = -1e9
         try:
             self.hub = await self._entity_by_id(hid)
             log.info("хаб подключён: %s", hid)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             log.warning("хаб недоступен (%s): добавьте аккаунт юзербота в группу-хаб", str(e)[:80])
 
     def _all_wanted_ids(self) -> set[int]:
@@ -131,11 +125,10 @@ class Userbot:
             except (UsernameNotOccupiedError, UsernameInvalidError, ChannelPrivateError, ValueError) as e:
                 await self.pool.execute("UPDATE sources SET resolve_error=$2, updated_at=now() WHERE id=$1", r["id"], str(e)[:80] if isinstance(e, ValueError) else type(e).__name__)
                 log.warning("источник id=%s недоступен: %s", r["id"], type(e).__name__)
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 log.exception("ошибка разбора источника id=%s: %s", r["id"], type(e).__name__)
         self.sources = active
 
-    # ---------------- сообщения ----------------
     def _mark_seen(self, chat_id: int, mid: int) -> bool:
         key = (chat_id, mid)
         if key in self.seen:
@@ -147,7 +140,6 @@ class Userbot:
 
     @staticmethod
     async def _profile(msg) -> str | None:
-        """Ссылка на профиль автора. Для анонимных админов/каналов/ботов/удалённых — None."""
         sender = await msg.get_sender()
         if not isinstance(sender, User) or sender.deleted or sender.bot:
             return None
@@ -156,7 +148,6 @@ class Userbot:
 
     @staticmethod
     def _topic_id(msg) -> int | None:
-        """Номер топика в чате-форуме (для ссылки); в обычных чатах — None."""
         rt = getattr(msg, "reply_to", None)
         if rt is None or not getattr(rt, "forum_topic", False):
             return None
@@ -181,12 +172,12 @@ class Userbot:
                 get_profile=lambda: self._profile(msg))
             if res in ("stored", "duplicate"):
                 self.counters["stored"] += 1
-        except Exception:  # noqa: BLE001
+        except Exception:
             log.exception("ошибка обработки chat=%s msg=%s", chat_id, msg.id)
         if self.routes["enabled"]:
             sender = getattr(msg, "sender", None)
             if getattr(msg, "via_bot_id", None) or getattr(sender, "bot", False):
-                return                                  # сообщения ботов в общий поток не берём
+                return
             try:
                 topic_id = self._topic_id(msg)
                 r2 = await ingest(
@@ -197,16 +188,15 @@ class Userbot:
                     dedup_days=int(self.routes["dedup_days"]))
                 if r2 == "stored":
                     self.counters["queued"] = self.counters.get("queued", 0) + 1
-            except Exception:  # noqa: BLE001
+            except Exception:
                 log.exception("ошибка записи в общий поток chat=%s msg=%s", chat_id, msg.id)
 
     async def on_new(self, event) -> None:
-        if event.is_private:                    # личные переписки не читаем
+        if event.is_private:
             return
         await self.handle(event.chat_id, event.message)
 
     async def gap_fill(self) -> None:
-        """Докачка пропущенного (после обрыва связи) — только по настроенным чатам, идемпотентно."""
         hours = int(self.cfg["defaults"]["backfill_hours"])
         for cid, src in list(self.sources.items()):
             try:
@@ -226,11 +216,10 @@ class Userbot:
                     await self.handle(cid, m)
             except FloodWaitError as e:
                 await asyncio.sleep(e.seconds + 1)
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 log.warning("gap_fill chat=%s: %s", cid, type(e).__name__)
 
     async def publish_status(self) -> None:
-        """«Пульс» для команды /diag в боте."""
         hub_queue = await self.pool.fetchval("SELECT count(*) FROM messages WHERE hub_status='pending'") if self.routes["enabled"] else None
         await set_setting(self.pool, "userbot_status", {
             "ts": time.time(), "connected": len(self.sources), "total": self._total_enabled, **self.counters,
@@ -255,10 +244,9 @@ class Userbot:
                 if self.engine.changed():
                     self.engine = FilterEngine.from_dir(self.s.rules_dir)
                     log.info("словари перезагружены")
-            except Exception:  # noqa: BLE001
+            except Exception:
                 log.exception("ошибка фонового обслуживания")
 
-    # ---------------- жизненный цикл ----------------
     async def run(self) -> None:
         self.pool = await create_pool(self.s.database_url)
         await migrate(self.pool, self.s.migrations_dir)
@@ -284,7 +272,7 @@ class Userbot:
                     await self.resolve_hub()
                     hub_task = asyncio.create_task(hub_loop(self))
                 log.info("юзербот запущен, источников: %d, общий поток: %s", len(self.sources), "вкл" if self.routes["enabled"] else "выкл")
-                mtask = asyncio.create_task(MembersWorker(self.client, PgStore(self.pool)).run())   # реестр участников (/members)
+                mtask = asyncio.create_task(MembersWorker(self.client, PgStore(self.pool)).run())
                 delay = 5
                 await self.client.run_until_disconnected()
             except AuthKeyError:
@@ -293,7 +281,7 @@ class Userbot:
             except FloodWaitError as e:
                 log.warning("FloodWait %ss", e.seconds)
                 await asyncio.sleep(e.seconds + 1)
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 log.exception("соединение потеряно: %s", type(e).__name__)
             finally:
                 for t in (task, hub_task, mtask):
@@ -302,18 +290,16 @@ class Userbot:
                 await self.flush_watermarks()
                 try:
                     await self.client.disconnect()
-                except Exception:  # noqa: BLE001
+                except Exception:
                     pass
             log.info("переподключение через %ss", delay)
             await asyncio.sleep(delay)
             delay = min(delay * 2, 300)
 
-
 def main() -> None:
     s = load_settings(need_userbot=True)
     setup_logging(s.log_level)
     asyncio.run(Userbot(s, load_chats_config(s.config_path)).run())
-
 
 if __name__ == "__main__":
     main()

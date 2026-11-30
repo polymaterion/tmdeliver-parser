@@ -1,7 +1,3 @@
-"""Команда /members: реестр участников чата (только админы бота, только в личке, только для чатов, где вы админ).
-
-Сам сбор делает юзербот (app/userbot/members.py) малыми порциями; бот принимает заявку, показывает прогресс
-и присылает CSV. Список людей хранится только до выдачи файла, затем стирается."""
 from __future__ import annotations
 
 import asyncio
@@ -20,14 +16,14 @@ from app.common.members_export import build_csv, dup_groups
 
 log = logging.getLogger("bot.members")
 members_router = Router()
-_ST: dict = {}                    # pool, admins, salt — заполняется setup()
+_ST: dict = {}
 DEADLINE_DAYS = 30
 MAX_DAYS = 365
 DEFAULT_DAYS = 30
 SAME_CHAT_COOLDOWN_H = 1
 
 USAGE = (
-    "<b>Реестр участников чата</b> (только для чатов, где вы админ)\n\n"
+    "<b>Реестр участников чата</b> (доступен администраторам бота)\n\n"
     "<code>/members @чат</code> — список участников\n"
     "<code>/members @чат messages 30</code> — авторы сообщений за 30 дней (работает и когда список скрыт)\n"
     "<code>/members @чат all 30</code> — оба списка вместе\n"
@@ -38,12 +34,9 @@ USAGE = (
     "Общий срок задачи — 30 дней. Файл придёт сюда, в личку. Чат можно указать как @имя, ссылку t.me/… или числовой id."
 )
 
-
 def setup(pool, admins: set[int], salt: str) -> None:
     _ST.update(pool=pool, admins=set(admins), salt=salt)
 
-
-# ---------------------------------------------------------------- разбор команды
 def parse_chat_ref(tok: str) -> str | None:
     t = tok.strip()
     if re.fullmatch(r"-?\d{5,}", t):
@@ -54,9 +47,7 @@ def parse_chat_ref(tok: str) -> str | None:
     m = re.fullmatch(r"(?:https?://)?(?:t\.me/)?@?([A-Za-z][A-Za-z0-9_]{3,31})/?", t)
     return "@" + m.group(1) if m else None
 
-
 def parse_args(args: str | None) -> dict | str:
-    """-> {'cmd': 'status'|'get'|'cancel'|'help', 'id': int|None}  или  {'cmd': 'new', ref, mode, days, hash_ids}; str — ошибка."""
     toks = (args or "").split()
     if not toks:
         return {"cmd": "help"}
@@ -92,12 +83,9 @@ def parse_args(args: str | None) -> dict | str:
         days = DEFAULT_DAYS
     return {"cmd": "new", "ref": ref, "mode": mode, "days": days, "hash_ids": hash_ids}
 
-
-# ---------------------------------------------------------------- работа с БД
 STATUS_RU = {"pending": "ждёт очереди", "running": "идёт", "paused": "пауза, продолжится сама", "done": "готово",
              "failed": "ошибка", "cancelled": "отменено"}
 MODE_RU = {"members": "участники", "messages": "авторы сообщений", "all": "участники + авторы"}
-
 
 async def create_job(pool, uid: int, p: dict) -> tuple[int | None, str]:
     active = await pool.fetchrow("SELECT id, chat_ref FROM member_jobs WHERE status IN ('pending','running','paused') ORDER BY id LIMIT 1")
@@ -114,10 +102,8 @@ async def create_job(pool, uid: int, p: dict) -> tuple[int | None, str]:
         uid, p["ref"], p["mode"], p["days"], p["hash_ids"], DEADLINE_DAYS)
     return jid, ""
 
-
 async def fetch_rows(pool, job_id: int) -> list[dict]:
     return [dict(r) for r in await pool.fetch("SELECT * FROM member_rows WHERE job_id=$1", job_id)]
-
 
 def describe(j) -> str:
     title = html.escape(j["chat_title"] or j["chat_ref"])
@@ -134,7 +120,6 @@ def describe(j) -> str:
     if j["error"] and j["status"] in ("paused", "failed"):
         line += f"\n   {html.escape(j['error'])}"
     return line
-
 
 def summary_caption(j, rows: list[dict], prog: dict) -> str:
     n = len(rows)
@@ -153,18 +138,14 @@ def summary_caption(j, rows: list[dict], prog: dict) -> str:
         out.append("id заменены хешами.")
     return "\n".join(out)
 
-
 def csv_name(j) -> str:
     slug = re.sub(r"[^A-Za-z0-9_-]+", "_", (j["chat_title"] or j["chat_ref"]).strip("@"))[:30].strip("_") or "chat"
     return f"members_{slug}_{datetime.now(timezone.utc).strftime('%Y%m%d')}.csv"
 
-
-# ---------------------------------------------------------------- команда
 async def _own_job(pool, uid: int, jid: int | None, statuses: tuple[str, ...]):
     if jid is not None:
         return await pool.fetchrow("SELECT * FROM member_jobs WHERE id=$1 AND requested_by=$2", jid, uid)
     return await pool.fetchrow("SELECT * FROM member_jobs WHERE requested_by=$1 AND status = ANY($2) ORDER BY id DESC LIMIT 1", uid, list(statuses))
-
 
 @members_router.message(Command("members"))
 async def cmd_members(m: Message, command: CommandObject):
@@ -203,11 +184,9 @@ async def cmd_members(m: Message, command: CommandObject):
     if jid is None:
         return await m.answer(err)
     await m.answer(f"Принято, задача #{jid}: {MODE_RU[p['mode']]}" + (f" за {p['days']} дн." if p["days"] else "") +
-                   f". Чат {html.escape(p['ref'])}. Проверю, что вы админ этого чата, и начну малыми порциями. "
+                   f". Чат {html.escape(p['ref'])}. Начну сбор доступных данных малыми порциями. "
                    "Ход — /members status, файл придёт сюда.")
 
-
-# ---------------------------------------------------------------- доставка результата
 async def deliver_one(bot: Bot, pool, j) -> None:
     j = dict(j)
     prog = j["progress"] if isinstance(j["progress"], dict) else json.loads(j["progress"] or "{}")
@@ -226,7 +205,6 @@ async def deliver_one(bot: Bot, pool, j) -> None:
     await pool.execute("UPDATE member_jobs SET delivered_at=now(), progress='{}' WHERE id=$1", j["id"])
     await pool.execute("DELETE FROM member_rows WHERE job_id=$1", j["id"])
 
-
 async def members_notifier(bot: Bot) -> None:
     pool = _ST["pool"]
     while True:
@@ -240,8 +218,8 @@ async def members_notifier(bot: Bot) -> None:
                     if (await pool.fetchval("SELECT coalesce((progress->>'deliver_attempts')::int,0) FROM member_jobs WHERE id=$1", j["id"])) >= 5:
                         await pool.execute("UPDATE member_jobs SET delivered_at=now(), progress='{}' WHERE id=$1", j["id"])
                         await pool.execute("DELETE FROM member_rows WHERE job_id=$1", j["id"])
-            # страховка: невыданные данные не лежат дольше 3 дней
+
             await pool.execute("DELETE FROM member_rows WHERE job_id IN (SELECT id FROM member_jobs WHERE finished_at < now() - interval '3 days')")
-        except Exception:  # noqa: BLE001
+        except Exception:
             log.exception("ошибка доставки реестра")
         await asyncio.sleep(20)

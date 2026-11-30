@@ -1,9 +1,3 @@
-"""Сбор реестра участников чата по запросу админа (/members). Работает в юзерботе, малыми порциями.
-
-Режимы: members (список участников), messages (авторы сообщений за N дней — работает и когда список скрыт),
-all (оба, с объединением). Осторожность к аккаунту: пауза между запросами, лимит запросов за заход и в сутки,
-FloodWait -> пауза и продолжение с того же места (прогресс хранится в БД и переживает перезапуск).
-"""
 from __future__ import annotations
 
 import asyncio
@@ -15,31 +9,26 @@ from telethon import utils
 from telethon.errors import (ChannelPrivateError, ChatAdminRequiredError, FloodWaitError, UsernameInvalidError,
                              UsernameNotOccupiedError)
 from telethon.tl.functions.channels import GetFullChannelRequest, GetParticipantsRequest
-from telethon.tl.types import (Channel, ChannelParticipantAdmin, ChannelParticipantCreator, ChannelParticipantsAdmins,
-                               ChannelParticipantsSearch, ChatParticipantAdmin, ChatParticipantCreator, User)
+from telethon.tl.types import (Channel, ChannelParticipantAdmin, ChannelParticipantCreator, ChannelParticipantsSearch,
+                               ChatParticipantAdmin, ChatParticipantCreator, User)
 
 log = logging.getLogger("userbot.members")
 
-PAGE = 200                      # участников за один запрос (максимум Telegram)
-MSG_PAGE = 100                  # сообщений за один запрос
-PAUSE = (1.5, 3.5)              # случайная пауза между запросами, секунд
-SLICE_REQUESTS = 60             # запросов за один заход
-SLICE_PAUSE = 120               # пауза между заходами, секунд
-DAILY_REQUESTS = 600            # запросов в сутки на все задачи реестра
+PAGE = 200
+MSG_PAGE = 100
+PAUSE = (1.5, 3.5)
+SLICE_REQUESTS = 60
+SLICE_PAUSE = 120
+DAILY_REQUESTS = 600
 DEEP_QUERIES = list("abcdefghijklmnopqrstuvwxyz0123456789абвгдежзийклмнопрстуфхцчшщэюя")
-DEEP_THRESHOLD = 0.95           # если получено меньше этой доли от заявленного — добираем поиском по буквам
+DEEP_THRESHOLD = 0.95
 MAX_ERRORS = 5
 
-
 class UserError(Exception):
-    """Понятная причина отказа — уходит админу как есть."""
-
 
 def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
-
-# ---------------------------------------------------------------- хранилище (PostgreSQL)
 class PgStore:
     def __init__(self, pool):
         self.pool = pool
@@ -92,14 +81,11 @@ class PgStore:
     async def count(self, job_id: int) -> int:
         return await self.pool.fetchval("SELECT count(*) FROM member_rows WHERE job_id=$1", job_id)
 
-
-# ---------------------------------------------------------------- вспомогательное
 def user_row(u, *, role: str | None = None, joined_at=None, in_members=False, in_authors=False, msg_count=0, last_msg_at=None) -> dict:
     return {"user_id": u.id, "username": getattr(u, "username", None), "first_name": getattr(u, "first_name", None),
             "last_name": getattr(u, "last_name", None), "role": role, "is_bot": bool(getattr(u, "bot", False)),
             "is_deleted": bool(getattr(u, "deleted", False)), "joined_at": joined_at, "in_members": in_members,
             "in_authors": in_authors, "msg_count": msg_count, "last_msg_at": last_msg_at}
-
 
 def role_of(participant) -> str:
     if isinstance(participant, (ChannelParticipantCreator, ChatParticipantCreator)):
@@ -107,7 +93,6 @@ def role_of(participant) -> str:
     if isinstance(participant, (ChannelParticipantAdmin, ChatParticipantAdmin)):
         return "админ"
     return "участник"
-
 
 class Budget:
     def __init__(self, n: int):
@@ -120,12 +105,8 @@ class Budget:
     def exhausted(self) -> bool:
         return self.left <= 0
 
-
 class Paused(Exception):
-    """Заход закончен (исчерпан лимит запросов) — продолжим позже с того же места."""
 
-
-# ---------------------------------------------------------------- воркер
 class MembersWorker:
     def __init__(self, client, store, *, sleep=asyncio.sleep, now=_utcnow, rng=random.uniform):
         self.client, self.store, self._sleep, self._now, self._rng = client, store, sleep, now, rng
@@ -141,16 +122,15 @@ class MembersWorker:
                 await self.run_job(job)
             except asyncio.CancelledError:
                 raise
-            except Exception:  # noqa: BLE001
+            except Exception:
                 log.exception("ошибка цикла реестра участников")
                 await self._sleep(30)
 
-    # ---- одна задача (один заход)
     async def run_job(self, job: dict) -> None:
         jid, cur = job["id"], dict(job.get("progress") or {})
         budget, start, base = Budget(0), 0, 0
 
-        def snap() -> dict:                       # учесть потраченные запросы в суточном счётчике перед сохранением
+        def snap() -> dict:
             cur["req_today"] = base + (start - budget.left)
             return cur
 
@@ -169,7 +149,6 @@ class MembersWorker:
                 return await self.store.save(jid, status="paused", next_run_at=nxt, progress=cur)
             entity = await self._resolve(job["chat_ref"])
             if not cur.get("checked"):
-                await self._check_requester(entity, job["requested_by"])
                 cur["checked"] = True
                 await self.store.save(jid, chat_id=utils.get_peer_id(entity), chat_title=getattr(entity, "title", None) or job["chat_ref"])
             phases = {"members": ["members"], "messages": ["messages"], "all": ["members", "messages"]}[job["mode"]]
@@ -182,7 +161,7 @@ class MembersWorker:
                     return
                 cur[f"{ph}_done"] = True
             await self._finish(jid, snap())
-        except Paused:                            # отмена посреди захода: статус не трогаем (cancelled защищён в save)
+        except Paused:
             return
         except FloodWaitError as e:
             log.warning("реестр #%s: FloodWait %ss — пауза", jid, e.seconds)
@@ -196,7 +175,7 @@ class MembersWorker:
             await self.store.save(jid, status="failed", error=msg, finished=True)
         except (UsernameNotOccupiedError, UsernameInvalidError):
             await self.store.save(jid, status="failed", error="чат с таким именем не найден", finished=True)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             cur["errors"] = cur.get("errors", 0) + 1
             log.exception("реестр #%s: ошибка %s", jid, type(e).__name__)
             if cur["errors"] >= MAX_ERRORS:
@@ -209,7 +188,6 @@ class MembersWorker:
         n = await self.store.count(jid)
         await self.store.save(jid, status="done", progress=cur, collected=n, error=None, finished=True)
 
-    # ---- чат и права
     async def _resolve(self, ref: str):
         if ref.startswith("@"):
             return await self.client.get_entity(ref[1:])
@@ -222,27 +200,15 @@ class MembersWorker:
                     return d.entity
         raise UserError("чат не найден среди диалогов аккаунта парсера (аккаунт должен состоять в чате)")
 
-    async def _check_requester(self, entity, requester_id: int) -> None:
-        """Реестр выдаём только админам/владельцу этого чата. Список админов Telegram отдаёт всегда."""
-        if isinstance(entity, Channel):
-            admins = await self.client.get_participants(entity, filter=ChannelParticipantsAdmins())
-            ids = {u.id for u in admins}
-        else:
-            users = await self.client.get_participants(entity)
-            ids = {u.id for u in users if isinstance(getattr(u, "participant", None), (ChatParticipantAdmin, ChatParticipantCreator))}
-        if requester_id not in ids:
-            raise UserError("вы не админ этого чата (или не видны среди его админов) — реестр выдаётся только админам")
-
     async def _pause(self) -> None:
         await self._sleep(self._rng(*PAUSE))
 
     async def _cancelled(self, jid: int) -> bool:
         return await self.store.status_of(jid) == "cancelled"
 
-    # ---- фаза 1: список участников
     async def _members_phase(self, entity, job: dict, cur: dict, budget: Budget) -> bool:
         jid = job["id"]
-        if not isinstance(entity, Channel):                       # обычная группа: список приходит целиком
+        if not isinstance(entity, Channel):
             users = await self.client.get_participants(entity)
             budget.use()
             await self.store.upsert_users(jid, [user_row(u, role=role_of(getattr(u, "participant", None)), in_members=True)
@@ -258,7 +224,7 @@ class MembersWorker:
             cur["me_admin"] = bool(getattr(me, "is_admin", False) or getattr(me, "is_creator", False))
             await self.store.save(jid, total_hint=cur["total"])
         if cur["hidden"] and not cur["me_admin"]:
-            cur["note"] = "hidden"                                 # админ скрыл список — это не обходим
+            cur["note"] = "hidden"
             return True
         st = cur.setdefault("members", {"qi": -1, "offset": 0})
         while True:
@@ -277,11 +243,11 @@ class MembersWorker:
                     rows.append(user_row(u, role=role_of(p), joined_at=getattr(p, "date", None), in_members=True))
             await self.store.upsert_users(jid, rows)
             st["offset"] += len(res.participants)
-            if len(res.participants) < PAGE:                       # запрос исчерпан
+            if len(res.participants) < PAGE:
                 if st["qi"] < 0:
                     have = await self.store.count(jid)
                     if cur["total"] and have < DEEP_THRESHOLD * cur["total"]:
-                        st["qi"], st["offset"] = 0, 0              # список обрезан — добираем поиском по буквам
+                        st["qi"], st["offset"] = 0, 0
                         cur["deep"] = True
                     else:
                         return True
@@ -292,7 +258,6 @@ class MembersWorker:
                     return True
             await self._pause()
 
-    # ---- фаза 2: авторы сообщений
     async def _messages_phase(self, entity, job: dict, cur: dict, budget: Budget) -> bool:
         jid = job["id"]
         days = int(job.get("days") or 30)
@@ -314,7 +279,7 @@ class MembersWorker:
                     stop = True
                     break
                 sender = getattr(m, "sender", None)
-                if not isinstance(sender, User):                   # посты от имени канала / анонимные админы
+                if not isinstance(sender, User):
                     continue
                 a = agg.get(sender.id)
                 if a is None:

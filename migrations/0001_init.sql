@@ -1,11 +1,11 @@
 CREATE TABLE sources (
     id SERIAL PRIMARY KEY,
-    ref TEXT NOT NULL UNIQUE,            -- username без @ либо числовой chat_id
+    ref TEXT NOT NULL UNIQUE,
     chat_id BIGINT,
     title TEXT,
     username TEXT,
     enabled BOOLEAN NOT NULL DEFAULT TRUE,
-    origin TEXT NOT NULL DEFAULT 'config',   -- config | bot
+    origin TEXT NOT NULL DEFAULT 'config',
     resolve_error TEXT,
     last_message_id BIGINT NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -47,7 +47,7 @@ CREATE TABLE matches (
     text_hash TEXT NOT NULL,
     simhash BIGINT,
     fingerprint TEXT,
-    status TEXT NOT NULL DEFAULT 'new',      -- new | duplicate
+    status TEXT NOT NULL DEFAULT 'new',
     duplicate_of BIGINT REFERENCES matches(id) ON DELETE SET NULL,
     notified_at TIMESTAMPTZ,
     notify_attempts INT NOT NULL DEFAULT 0,

@@ -1,5 +1,3 @@
-"""Пересылка очереди в хаб-группу. Именно пересылка (forward), чтобы в целевых чатах осталась плашка
-«Переслано от …» с автором исходного сообщения. Для чатов с запретом пересылки — копия с шапкой."""
 from __future__ import annotations
 
 import asyncio
@@ -10,7 +8,6 @@ from telethon.errors import FloodWaitError, RPCError
 log = logging.getLogger("userbot.hub")
 MAX_ATTEMPTS = 3
 
-
 def copy_text(row) -> str:
     head = [f"📋 {row['chat_title'] or 'чат'}"]
     if row["link"]:
@@ -19,9 +16,7 @@ def copy_text(row) -> str:
         head.append(f"👤 {row['profile_url']}")
     return "\n".join(head) + "\n\n" + row["text"]
 
-
 async def forward_one(ub, row) -> tuple[str, int]:
-    """-> ('forwarded'|'copied', id сообщения в хабе)."""
     src = ub.sources.get(row["chat_id"])
     if not src:
         raise LookupError("чат-источник сейчас не подключён")
@@ -34,7 +29,6 @@ async def forward_one(ub, row) -> tuple[str, int]:
             raise
     sent = await ub.client.send_message(ub.hub, copy_text(row), link_preview=False)
     return "copied", sent.id
-
 
 async def hub_loop(ub) -> None:
     pool, cfg = ub.pool, ub.routes["hub"]
@@ -65,7 +59,7 @@ async def hub_loop(ub) -> None:
                     log.warning("FloodWait при пересылке в хаб: %ss", e.seconds)
                     await asyncio.sleep(e.seconds + 1)
                     break
-                except Exception as e:  # noqa: BLE001
+                except Exception as e:
                     attempts = r["hub_attempts"] + 1
                     log.warning("пересылка в хаб не удалась id=%s: %s %s", r["id"], type(e).__name__, str(e)[:100])
                     await pool.execute(
@@ -74,6 +68,6 @@ async def hub_loop(ub) -> None:
                 await asyncio.sleep(interval)
         except FloodWaitError as e:
             await asyncio.sleep(e.seconds + 1)
-        except Exception:  # noqa: BLE001
+        except Exception:
             log.exception("ошибка цикла пересылки в хаб")
             await asyncio.sleep(10)

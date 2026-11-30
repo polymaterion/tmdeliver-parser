@@ -1,4 +1,3 @@
-"""Детерминированный фильтр объявлений о поездках в/из Туркменистана. Без ИИ и сети."""
 from __future__ import annotations
 
 import hashlib
@@ -15,11 +14,10 @@ from .normalize import extract_phones, skeleton, strip_speaker
 
 ROLES = ("carrier_offer", "sender_request", "receiver_request")
 
-
 @dataclass
 class Reason:
     code: str
-    kind: str  # builtin | rule
+    kind: str
     points: int = 0
     match: str = ""
     desc: dict = field(default_factory=dict)
@@ -28,15 +26,14 @@ class Reason:
     def to_dict(self) -> dict:
         return self.__dict__.copy()
 
-
 @dataclass
 class Analysis:
     score: int = 0
-    level: str = "none"  # none | low | notify | high
+    level: str = "none"
     category: str = "unclear"
     direction: str = "unknown"
     route: list[str] = field(default_factory=list)
-    route_names: dict = field(default_factory=dict)  # id -> {"ru","tk"}
+    route_names: dict = field(default_factory=dict)
     date_iso: str | None = None
     date_text: str = ""
     reasons: list[Reason] = field(default_factory=list)
@@ -53,7 +50,6 @@ class Analysis:
     def route_key(self) -> str:
         return ">".join(self.route)
 
-
 class _Rule:
     def __init__(self, spec: dict, lex: Lexicons):
         self.id = spec["id"]
@@ -67,7 +63,6 @@ class _Rule:
         self.forbids = spec.get("forbids_groups", [])
         comp = compile_regex if self.type == "regex" else compile_phrase
         self.rx = [] if self.type == "combo" else [comp(p, lex) for p in spec.get("patterns", [])]
-
 
 class FilterEngine:
     def __init__(self, rs: RuleSet, base_dir: str | Path | None = None):
@@ -91,7 +86,6 @@ class FilterEngine:
     def thresholds(self) -> dict:
         return self.sc["thresholds"]
 
-    # ------------------------------------------------------------------
     def analyze(self, text: str, now: datetime | None = None) -> Analysis:
         now = now or datetime.now(timezone.utc)
         sc, w = self.sc, self.sc["weights"]
@@ -106,7 +100,6 @@ class FilterEngine:
         res.skeleton, res.text_hash, res.simhash = sk, text_hash(sk), simhash(sk)
         tokens = sk.split()
 
-        # --- правила
         fired: list[tuple[_Rule, str]] = []
         for r in self.rules:
             for rx in r.rx:
@@ -119,7 +112,7 @@ class FilterEngine:
         for r, _ in fired:
             for k, v in r.roles.items():
                 votes[k] = votes.get(k, 0) + v
-        # --- география
+
         hits = self.cities.find(tokens)
         strong_tm = any(h.country == "TM" and not h.weak for h in hits)
         phone_tm = any(p.startswith("993") for p in phones)
@@ -143,13 +136,11 @@ class FilterEngine:
             res.reasons = [Reason(r.id, "rule", 0, m, r.desc) for r, m in fired if r.hard]
             return res
 
-        # --- даты
         dhits = self.dates.extract(sk, now)
         pd = primary(dhits, now)
         if pd:
             res.date_iso, res.date_text = pd.iso, pd.raw
 
-        # --- счёт
         reasons: list[Reason] = []
         total = 0
 
@@ -181,7 +172,7 @@ class FilterEngine:
                     res.rules.append(r.id)
                 continue
             gsum[r.group] = gsum.get(r.group, 0) + r.score
-        # начисление с лимитами групп
+
         caps = sc["group_caps"]
         intent_total = 0
         for r, m in fired:
@@ -191,7 +182,7 @@ class FilterEngine:
             cur = gsum[g]
             cap = caps.get(g, 100)
             applied = max(cap, cur) if cap < 0 else min(cur, cap)
-            # доля правила в группе
+
             share = round(r.score * applied / cur) if cur else 0
             if g.startswith("intent_"):
                 intent_total += share
@@ -202,7 +193,7 @@ class FilterEngine:
             res.rules.append(r.id)
             if not g.startswith("intent_"):
                 total += continue_pts
-        # intent с общим лимитом
+
         intent_cap = sc.get("intent_total_cap", 30)
         if intent_total:
             total += min(intent_total, intent_cap)
@@ -214,7 +205,6 @@ class FilterEngine:
             votes["sender_request"] += w["question_mark_vote"]
             reasons.append(Reason("question", "builtin", 0))
 
-        # --- роль / категория
         res.votes = votes
         rmin = sc.get("role_min", 15)
         best = max(sc.get("role_priority", list(ROLES)), key=lambda k: (votes.get(k, 0), -sc["role_priority"].index(k)))
@@ -235,7 +225,6 @@ class FilterEngine:
         res.level = "high" if res.score >= th["high"] else "notify" if res.score >= th["notify"] else "low" if res.score >= th["store_min"] else "none"
         return res
 
-    # ------------------------------------------------------------------
     @staticmethod
     def _chain(hits: list[CityHit], strong_tm: bool, gate: bool) -> list[CityHit]:
         if not gate:
@@ -268,9 +257,7 @@ class FilterEngine:
         h = tm[0]
         return "from_tm" if h.hint == "from" else "to_tm" if h.hint == "to" else "unknown"
 
-
 def fingerprint(analysis: Analysis, salt: str, sender_key: str | None = None) -> str | None:
-    """Ключ «один и тот же человек/поездка»: телефоны+маршрут+дата (или отправитель)."""
     ident = ",".join(sorted(analysis.phones)) or (sender_key or "")
     if not ident or not (analysis.route or analysis.date_iso):
         return None

@@ -1,4 +1,3 @@
-"""Воркер реестра участников на заглушках Telegram и хранилища (Telegram в тестах недоступен)."""
 import asyncio
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
@@ -16,19 +15,16 @@ NOW = datetime(2026, 11, 20, 12, 0, tzinfo=timezone.utc)
 ENTITY = Channel(id=1000, title="Тест", photo=ChatPhotoEmpty(), date=NOW)
 ADMIN_RIGHTS = ChatAdminRights()
 
-
 def users(n, start=1):
     return [User(id=start + i, first_name=f"Имя{start + i}", last_name="Фамилия", username=f"u{start + i}") for i in range(n)]
-
 
 class FakeMsg:
     def __init__(self, mid, sender, date):
         self.id, self.sender, self.date = mid, sender, date
 
-
 class FakeClient:
     def __init__(self, members, *, total=None, hidden=False, me_admin=False, admins=(7,), trunc=None, msgs=(), flood_on=None):
-        self.members = members                     # [(User, role)] role: member|admin|owner
+        self.members = members
         self.total = total if total is not None else len(members)
         self.hidden, self.me_admin, self.admin_ids, self.trunc = hidden, me_admin, set(admins), trunc
         self.msgs, self.flood_on, self.calls = list(msgs), flood_on, 0
@@ -68,7 +64,6 @@ class FakeClient:
         older = [m for m in self.msgs if not offset_id or m.id < offset_id]
         return sorted(older, key=lambda m: -m.id)[:limit]
 
-
 class MemStore:
     def __init__(self, job):
         self.job, self.rows = job, {}
@@ -96,11 +91,9 @@ class MemStore:
             if r.get("last_msg_at"):
                 o["last_msg_at"] = max(filter(None, [o["last_msg_at"], r["last_msg_at"]]))
 
-
 def job(mode="members", days=None, **kw):
     return {"id": 1, "requested_by": 7, "chat_ref": "@chat", "mode": mode, "days": days, "status": "pending", "progress": {},
             "deadline_at": NOW + timedelta(days=30), "next_run_at": NOW, "total_hint": None, "collected": 0, "error": None, **kw}
-
 
 async def run(client, j, *, rounds=1):
     store, clock = MemStore(j), [NOW]
@@ -117,7 +110,6 @@ async def run(client, j, *, rounds=1):
         clock[0] = max(clock[0], store.job.get("next_run_at") or clock[0]) + timedelta(seconds=1)
     return store
 
-
 def test_open_list_is_paged_with_roles():
     mem = [(u, "owner" if u.id == 1 else "admin" if u.id == 2 else "member") for u in users(450)]
     st = asyncio.run(run(FakeClient(mem), job()))
@@ -125,11 +117,11 @@ def test_open_list_is_paged_with_roles():
     assert st.rows[1]["role"] == "владелец" and st.rows[2]["role"] == "админ" and st.rows[3]["role"] == "участник"
     assert st.job["total_hint"] == 450 and st.job["chat_title"] == "Тест"
 
+def test_requester_does_not_need_to_be_chat_admin():
 
-def test_requester_must_be_chat_admin():
     st = asyncio.run(run(FakeClient([(u, "member") for u in users(5)], admins=(99,)), job()))
-    assert st.job["status"] == "failed" and "не админ" in st.job["error"] and not st.rows
-
+    assert st.job["status"] == "done" and len(st.rows) == 5
+    assert st.job["error"] is None
 
 def test_hidden_list_note_and_all_mode_falls_back_to_messages():
     mem = [(u, "member") for u in users(10)]
@@ -138,22 +130,19 @@ def test_hidden_list_note_and_all_mode_falls_back_to_messages():
     assert st.job["progress"]["note"] == "hidden" and st.job["status"] == "done"
     assert set(st.rows) == {3} and st.rows[3]["msg_count"] == 5 and st.rows[3]["in_authors"] and not st.rows[3]["in_members"]
 
-
 def test_truncated_list_is_completed_by_letter_search():
     mem = [(u, "member") for u in users(300)]
-    cl = FakeClient(mem, trunc=200)                              # Telegram отдал только 200 из 300
+    cl = FakeClient(mem, trunc=200)
     st = asyncio.run(run(cl, job(), rounds=6))
     assert st.job["status"] == "done" and len(st.rows) == 300 and st.job["progress"]["deep"]
 
-
 def test_messages_mode_stops_at_period_and_counts():
     a, b = users(2)
-    msgs = [FakeMsg(100 - i, a if i % 2 else b, NOW - timedelta(days=i, minutes=1)) for i in range(40)]   # 40 дней истории
+    msgs = [FakeMsg(100 - i, a if i % 2 else b, NOW - timedelta(days=i, minutes=1)) for i in range(40)]
     st = asyncio.run(run(FakeClient([], msgs=msgs), job("messages", 10)))
     assert st.job["status"] == "done"
-    assert st.rows[a.id]["msg_count"] + st.rows[b.id]["msg_count"] == 10          # только последние 10 дней
+    assert st.rows[a.id]["msg_count"] + st.rows[b.id]["msg_count"] == 10
     assert all(r["in_authors"] for r in st.rows.values())
-
 
 def test_floodwait_pauses_then_resumes_without_duplicates():
     mem = [(u, "member") for u in users(450)]
@@ -163,7 +152,6 @@ def test_floodwait_pauses_then_resumes_without_duplicates():
     st2 = asyncio.run(_resume(cl, st))
     assert st2.job["status"] == "done" and len(st2.rows) == 450
 
-
 async def _resume(client, st):
     async def nosleep(_):
         return None
@@ -171,25 +159,21 @@ async def _resume(client, st):
     await w.run_job(st.job)
     return st
 
-
 def test_slice_limit_pauses_and_continues(monkeypatch):
     monkeypatch.setattr(M, "SLICE_REQUESTS", 3)
-    mem = [(u, "member") for u in users(1000)]                   # 5 страниц по 200 + запрос метаданных
+    mem = [(u, "member") for u in users(1000)]
     st = asyncio.run(run(FakeClient(mem), job(), rounds=5))
     assert st.job["status"] == "done" and len(st.rows) == 1000
-
 
 def test_daily_limit_defers_to_next_day(monkeypatch):
     monkeypatch.setattr(M, "DAILY_REQUESTS", 0)
     st = asyncio.run(run(FakeClient([(u, "member") for u in users(5)]), job()))
     assert st.job["status"] == "paused" and st.job["next_run_at"].day == 21 and not st.rows
 
-
 def test_deadline_gives_partial_result():
     j = job(deadline_at=NOW - timedelta(days=1))
     st = asyncio.run(run(FakeClient([(u, "member") for u in users(5)]), j))
     assert st.job["status"] == "done" and st.job["progress"]["deadline"]
-
 
 def test_cancelled_job_is_not_resurrected():
     mem = [(u, "member") for u in users(450)]

@@ -1,4 +1,3 @@
-"""Единый поток: каждое уникальное сообщение -> таблица messages (очередь на пересылку в хаб). Без Telethon."""
 from __future__ import annotations
 
 import logging
@@ -8,7 +7,6 @@ from app.filter.dedup import hamming, signature
 from app.userbot.pipeline import hash_sender
 
 log = logging.getLogger(__name__)
-
 
 async def _find_duplicate(conn, th: str, sk: str, sh: int, days: int) -> int | None:
     row = await conn.fetchrow(
@@ -24,7 +22,6 @@ async def _find_duplicate(conn, th: str, sk: str, sh: int, days: int) -> int | N
                 return r["id"]
     return None
 
-
 async def ingest(pool, *, salt: str, source_id: int | None, chat_id: int, chat_title: str | None, message_id: int,
                  topic_id: int | None, link: str | None, sender_id: int | None, text: str, sent_at: datetime,
                  get_profile=None, min_chars: int = 8, dedup_days: int = 14) -> str:
@@ -36,7 +33,7 @@ async def ingest(pool, *, salt: str, source_id: int | None, chat_id: int, chat_t
     if get_profile is not None:
         try:
             profile_url = await get_profile()
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             log.warning("не удалось получить профиль автора: %s", type(e).__name__)
     async with pool.acquire() as conn:
         async with conn.transaction():

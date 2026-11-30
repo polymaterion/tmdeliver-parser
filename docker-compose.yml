@@ -23,9 +23,9 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       TG_SESSION_PATH: /secrets/userbot
     volumes:
-      - ./secrets:/secrets              # сессия юзербота (вне образа и git)
-      - ./config:/app/config:ro         # список чатов
-      - ./rules:/app/rules:ro           # словари (правятся без пересборки)
+      - ./secrets:/secrets
+      - ./config:/app/config:ro
+      - ./rules:/app/rules:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -40,7 +40,7 @@ services:
     volumes:
       - ./config:/app/config:ro
       - ./rules:/app/rules:ro
-      - ./locales:/app/locales:ro       # переводы (новый язык = новый .ftl)
+      - ./locales:/app/locales:ro
     depends_on:
       postgres:
         condition: service_healthy

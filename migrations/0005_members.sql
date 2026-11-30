@@ -1,20 +1,18 @@
--- Реестр участников чата по запросу админа (/members). Данные людей хранятся только пока идёт сбор
--- и до выдачи CSV, затем member_rows стирается; member_jobs остаётся как журнал (кто, какой чат, сколько).
 CREATE TABLE member_jobs (
     id BIGSERIAL PRIMARY KEY,
-    requested_by BIGINT NOT NULL,                 -- Telegram id админа бота
-    chat_ref TEXT NOT NULL,                       -- @username или числовой id
+    requested_by BIGINT NOT NULL,
+    chat_ref TEXT NOT NULL,
     chat_id BIGINT,
     chat_title TEXT,
-    mode TEXT NOT NULL,                           -- members | messages | all
-    days INT,                                     -- глубина истории для messages/all
+    mode TEXT NOT NULL,
+    days INT,
     hash_ids BOOLEAN NOT NULL DEFAULT FALSE,
-    status TEXT NOT NULL DEFAULT 'pending',       -- pending | running | paused | done | failed | cancelled
-    progress JSONB NOT NULL DEFAULT '{}',         -- где остановились (позиции, фаза, счётчики запросов)
-    total_hint INT,                               -- сколько участников заявляет Telegram
+    status TEXT NOT NULL DEFAULT 'pending',
+    progress JSONB NOT NULL DEFAULT '{}',
+    total_hint INT,
     collected INT NOT NULL DEFAULT 0,
     next_run_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    deadline_at TIMESTAMPTZ NOT NULL,             -- общий срок задачи (30 дней)
+    deadline_at TIMESTAMPTZ NOT NULL,
     error TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     finished_at TIMESTAMPTZ,
@@ -28,7 +26,7 @@ CREATE TABLE member_rows (
     username TEXT,
     first_name TEXT,
     last_name TEXT,
-    role TEXT,                                    -- участник | админ | владелец
+    role TEXT,
     is_bot BOOLEAN NOT NULL DEFAULT FALSE,
     is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
     joined_at TIMESTAMPTZ,

@@ -1,4 +1,3 @@
-"""Индекс городов/стран: точное совпадение с суффиксами падежей + нечёткое (опечатки)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -13,7 +12,6 @@ FROM_PREP = {"iz", "is", "at", "s"}
 TO_PREP = {"v", "na", "da", "k", "va"}
 _VOICE = {"p": "b", "b": "p", "t": "d", "d": "t", "k": "g", "g": "k", "c": "j", "j": "c"}
 
-
 @dataclass(frozen=True)
 class CityHit:
     id: str
@@ -22,8 +20,7 @@ class CityHit:
     end: int
     weak: bool
     fuzzy: bool
-    hint: str | None  # 'from' | 'to' | None
-
+    hint: str | None
 
 @dataclass(frozen=True)
 class _Alias:
@@ -32,7 +29,6 @@ class _Alias:
     country: str
     weak: bool
     strict: bool
-
 
 def lev(a: str, b: str) -> int:
     if a == b:
@@ -44,7 +40,6 @@ def lev(a: str, b: str) -> int:
             cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
         prev = cur
     return prev[-1]
-
 
 class CityIndex:
     def __init__(self, cities: list[dict]):

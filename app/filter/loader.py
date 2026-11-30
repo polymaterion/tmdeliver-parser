@@ -1,11 +1,9 @@
-"""Загрузка словарей из каталога rules/ (+ rules/custom/) без изменения кода."""
 from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-
 
 def _files(base: Path, name: str) -> list[Path]:
     found: list[Path] = []
@@ -18,11 +16,9 @@ def _files(base: Path, name: str) -> list[Path]:
         found += sorted(d.glob(f"{name}.*.json"))
     return found
 
-
 def _read(p: Path) -> dict:
     with p.open(encoding="utf-8") as f:
         return json.load(f)
-
 
 def _deep_update(a: dict, b: dict) -> dict:
     for k, v in b.items():
@@ -32,7 +28,6 @@ def _deep_update(a: dict, b: dict) -> dict:
             a[k] = v
     return a
 
-
 @dataclass
 class RuleSet:
     lexicons: dict[str, Any] = field(default_factory=dict)
@@ -40,11 +35,10 @@ class RuleSet:
     cities: list[dict] = field(default_factory=list)
     patterns: dict = field(default_factory=dict)
     scoring: dict = field(default_factory=dict)
-    places: list[dict] = field(default_factory=list)       # метро/районы для определения города (places*.json)
-    topics: dict = field(default_factory=dict)             # настройки тем (topics*.json: settings/topics/group_caps)
-    topic_rules: list[dict] = field(default_factory=list)  # правила тем (topics*.json: rules)
+    places: list[dict] = field(default_factory=list)
+    topics: dict = field(default_factory=dict)
+    topic_rules: list[dict] = field(default_factory=list)
     mtimes: dict[str, float] = field(default_factory=dict)
-
 
 def load_ruleset(base: str | Path) -> RuleSet:
     base = Path(base)
@@ -115,7 +109,6 @@ def load_ruleset(base: str | Path) -> RuleSet:
             for p in d.glob("*.json"):
                 rs.mtimes[str(p)] = p.stat().st_mtime
     return rs
-
 
 def mtimes(base: str | Path) -> dict[str, float]:
     base = Path(base)

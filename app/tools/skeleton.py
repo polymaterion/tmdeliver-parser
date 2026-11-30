@@ -1,4 +1,3 @@
-"""python -m app.tools.skeleton "текст" — показать скелет (для написания regex-правил)."""
 import sys
 
 from app.filter.normalize import skeleton

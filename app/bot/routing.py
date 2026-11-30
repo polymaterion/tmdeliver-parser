@@ -1,5 +1,3 @@
-"""Роутер: классифицирует сообщения из хаба по темам и пересылает ИЗ ХАБА в нужные чаты/топики
-(пересылка из хаба сохраняет плашку «Переслано от» с автором исходного сообщения)."""
 from __future__ import annotations
 
 import asyncio
@@ -16,10 +14,7 @@ log = logging.getLogger("bot.routing")
 
 TOPIC_TITLES = {"jobs": "Работа", "housing": "Жильё", "rides": "Попутчики и такси"}
 
-
 def match_routes(routes: list[dict], topic: str | None, city: str | None, unknown_city: str = "skip") -> list[dict]:
-    """Маршруты, подходящие сообщению. Маршрут с city требует совпадения города; при неизвестном
-    городе сообщение уходит в такие маршруты только если unknown_city: any."""
     if not topic:
         return []
     out = []
@@ -30,9 +25,7 @@ def match_routes(routes: list[dict], topic: str | None, city: str | None, unknow
             out.append(r)
     return out
 
-
 async def classify_pending(pool, te: TopicEngine, cfg: dict, limit: int = 30) -> int:
-    """Берёт из очереди сообщения, уже пересланные в хаб; классифицирует и создаёт задания на доставку."""
     n = 0
     async with pool.acquire() as conn:
         async with conn.transaction():
@@ -53,7 +46,6 @@ async def classify_pending(pool, te: TopicEngine, cfg: dict, limit: int = 30) ->
                         r["id"], d["id"], d["chat_id"], d["thread_id"])
                 n += 1
     return n
-
 
 async def deliver_pending(bot: Bot, pool, cfg: dict, limit: int = 10) -> int:
     hub_id, interval, max_attempts = cfg["hub"]["chat_id"], float(cfg["router"]["interval_seconds"]), int(cfg["router"]["max_attempts"])
@@ -79,12 +71,11 @@ async def deliver_pending(bot: Bot, pool, cfg: dict, limit: int = 10) -> int:
             attempts = d["attempts"] + 1
             await pool.execute("UPDATE deliveries SET attempts=$2, error=$3, status=CASE WHEN $2 >= $4 THEN 'failed' ELSE 'pending' END WHERE id=$1",
                                d["id"], attempts, err, max_attempts)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             log.exception("ошибка доставки delivery=%s", d["id"])
             await pool.execute("UPDATE deliveries SET attempts=attempts+1, error=$2 WHERE id=$1", d["id"], type(e).__name__)
         await asyncio.sleep(interval)
     return sent
-
 
 async def router_loop(bot: Bot, pool, cfg: dict, rules_dir: str) -> None:
     tm = FilterEngine.from_dir(rules_dir)
@@ -100,6 +91,6 @@ async def router_loop(bot: Bot, pool, cfg: dict, rules_dir: str) -> None:
             did += await deliver_pending(bot, pool, cfg)
             if not did:
                 await asyncio.sleep(2)
-        except Exception:  # noqa: BLE001
+        except Exception:
             log.exception("ошибка цикла роутера")
             await asyncio.sleep(10)

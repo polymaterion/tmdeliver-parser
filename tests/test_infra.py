@@ -8,13 +8,11 @@ from app.filter.normalize import skeleton
 from app.common.i18n import I18n
 from tests.conftest import NOW
 
-
 def test_skeleton_equivalence():
     assert skeleton("Ашхабад") != ""
     assert skeleton("Moskwa") == skeleton("Москва")
     assert skeleton("алып гидип билян") == skeleton("alyp gidip bilyan")
     assert skeleton("Daşoguz") == skeleton("Дашогуз")
-
 
 def test_dictionary_extension_without_code_changes(tmp_path):
     base = tmp_path / "rules"
@@ -33,7 +31,6 @@ def test_dictionary_extension_without_code_changes(tmp_path):
     assert "zzzgorod"[:3] and "balkanabat2" in r.route
     assert "offer.custom" in r.rules and r.category == "carrier_offer"
 
-
 def test_dedup_hashes():
     a = skeleton("Лечу 5 ноября Москва Ашхабад могу взять документы")
     b = skeleton("лечу 5 ноября Москва - Ашхабад, могу взять документы!!")
@@ -41,12 +38,10 @@ def test_dedup_hashes():
     assert text_hash(a) == text_hash(b)
     assert hamming(simhash(a), simhash(b)) <= 4 < hamming(simhash(a), simhash(c))
 
-
 def test_fingerprint_stable(engine):
     a = engine.analyze("Лечу 5.11 Москва-Ашхабад документы +7 900 111-22-33", now=NOW)
     b = engine.analyze("5.11 Москва-Ашхабад лечу, заберу документы +7 900 111-22-33", now=NOW)
     assert fingerprint(a, "s") == fingerprint(b, "s") is not None or fingerprint(a, "s") == fingerprint(b, "s")
-
 
 def test_locales_have_same_keys():
     keys = {}
@@ -56,13 +51,11 @@ def test_locales_have_same_keys():
     for lang, ks in keys.items():
         assert ks == base, (lang, ks ^ base)
 
-
 def test_i18n_fallback_and_args():
     i = I18n("locales")
     assert "3" in i.t("tk", "reason-route", count=3)
     assert i.t("xx", "btn-open") == i.t("ru", "btn-open")
     assert i.pick("tk-TM") == "tk" and i.pick("de") == "ru"
-
 
 def test_all_rules_have_ru_and_tk_desc():
     for f in Path("rules").glob("keywords*.json"):
