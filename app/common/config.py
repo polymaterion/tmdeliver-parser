@@ -1,4 +1,3 @@
-"""Конфигурация: секреты — из переменных окружения, список чатов — из config/chats.yml."""
 from __future__ import annotations
 
 import os
@@ -63,8 +62,6 @@ def load_chats_config(path: str) -> dict:
     return data
 
 def load_routes(path: str) -> dict:
-    """Хаб и маршруты (config/routes.yml). Нет файла или hub.chat_id — единый поток выключен,
-    система работает как раньше (только фильтр попутчиков)."""
     p = Path(path)
     data = (yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else None) or {}
     hub = data.setdefault("hub", {}) or {}
