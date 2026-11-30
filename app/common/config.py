@@ -75,15 +75,15 @@ def load_routes(path: str) -> dict:
     hub = data.setdefault("hub", {}) or {}
     data["hub"] = hub
     hub["chat_id"] = int(hub["chat_id"]) if hub.get("chat_id") else None
-    hub.setdefault("interval_seconds", 3)        # пауза между пересылками в хаб (лимиты Telegram)
-    hub.setdefault("max_age_hours", 24)          # старше — в хаб уже не пересылаем
+    hub.setdefault("interval_seconds", 3)
+    hub.setdefault("max_age_hours", 24)
     data.setdefault("dedup_days", 14)
     data.setdefault("min_chars", 8)
     r = data.setdefault("router", {}) or {}
     data["router"] = r
-    r.setdefault("interval_seconds", 3)          # пауза между отправками в целевые чаты
+    r.setdefault("interval_seconds", 3)
     r.setdefault("max_attempts", 3)
-    r.setdefault("unknown_city", "skip")         # skip | any
+    r.setdefault("unknown_city", "skip")
     routes = []
     for item in data.get("routes") or []:
         dest = item.get("dest") or {}
