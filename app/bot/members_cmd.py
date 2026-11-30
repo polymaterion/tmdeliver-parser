@@ -1,7 +1,3 @@
-"""Команда /members: реестр участников чата (только админы бота, только в личке).
-
-Сам сбор делает юзербот (app/userbot/members.py) малыми порциями; бот принимает заявку, показывает прогресс
-и присылает CSV. Список людей хранится только до выдачи файла, затем стирается."""
 from __future__ import annotations
 
 import asyncio
@@ -52,7 +48,6 @@ def parse_chat_ref(tok: str) -> str | None:
     return "@" + m.group(1) if m else None
 
 def parse_args(args: str | None) -> dict | str:
-    """-> {'cmd': 'status'|'get'|'cancel'|'help', 'id': int|None}  или  {'cmd': 'new', ref, mode, days, hash_ids}; str — ошибка."""
     toks = (args or "").split()
     if not toks:
         return {"cmd": "help"}
