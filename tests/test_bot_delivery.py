@@ -44,7 +44,7 @@ def test_fallbacks(fail_first, expected_calls):
     bot = FakeBot(fail_first)
     assert asyncio.run(bm.send_match(bot, _match())) is True
     assert len(bot.calls) == expected_calls
-    if fail_first >= 1:   # во втором варианте кнопки профиля уже нет
+    if fail_first >= 1:
         rows = bot.calls[1]["reply_markup"].inline_keyboard
         assert all("tg://" not in (b.url or "") for r in rows for b in r)
     if fail_first == 2:
