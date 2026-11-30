@@ -1,4 +1,3 @@
-"""Формирование текста и клавиатур. Все строки — через I18n (locales/*.ftl)."""
 from __future__ import annotations
 
 import html
@@ -61,7 +60,6 @@ def render_match(i18n: I18n, lang: str, m: dict) -> str:
     return "\n".join(lines)
 
 def match_keyboard(i18n: I18n, lang: str, m: dict, verdict: str | None = None) -> Kb:
-    """Ряд 1: [Полезно] [Не релевантно]; ряд 2: [Профиль] [Сообщение]."""
     t = lambda k, **kw: i18n.t(lang, k, **kw)
 
     def fb(code: str, key: str) -> Btn:
@@ -81,9 +79,6 @@ def match_keyboard(i18n: I18n, lang: str, m: dict, verdict: str | None = None) -
     return Kb(inline_keyboard=rows)
 
 def mark_verdict(markup: Kb | None, i18n: I18n, lang: str, verdict: str) -> Kb | None:
-    """Отмечает выбранную оценку на клавиатуре, которая УЖЕ стоит под сообщением.
-    Остальные кнопки (ссылки «Профиль»/«Сообщение») остаются как есть: заново их из БД не строим,
-    иначе можно вернуть кнопку, которую Telegram уже отклонил при отправке."""
     if markup is None:
         return None
     labels = {"u": i18n.t(lang, "btn-useful"), "i": i18n.t(lang, "btn-irrelevant")}
