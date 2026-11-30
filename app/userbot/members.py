@@ -1,9 +1,3 @@
-"""Сбор реестра участников чата по запросу админа (/members). Работает в юзерботе, малыми порциями.
-
-Режимы: members (список участников), messages (авторы сообщений за N дней — работает и когда список скрыт),
-all (оба, с объединением). Осторожность к аккаунту: пауза между запросами, лимит запросов за заход и в сутки,
-FloodWait -> пауза и продолжение с того же места (прогресс хранится в БД и переживает перезапуск).
-"""
 from __future__ import annotations
 
 import asyncio
@@ -31,7 +25,6 @@ DEEP_THRESHOLD = 0.95
 MAX_ERRORS = 5
 
 class UserError(Exception):
-    """Понятная причина отказа — уходит админу как есть."""
 
 def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
@@ -113,7 +106,6 @@ class Budget:
         return self.left <= 0
 
 class Paused(Exception):
-    """Заход закончен (исчерпан лимит запросов) — продолжим позже с того же места."""
 
 class MembersWorker:
     def __init__(self, client, store, *, sleep=asyncio.sleep, now=_utcnow, rng=random.uniform):
