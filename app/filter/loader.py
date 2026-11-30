@@ -1,4 +1,3 @@
-"""Загрузка словарей из каталога rules/ (+ rules/custom/) без изменения кода."""
 from __future__ import annotations
 
 import json
