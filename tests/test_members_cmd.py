@@ -1,4 +1,3 @@
-"""Разбор команды /members и CSV-реестр."""
 import csv
 import io
 from datetime import datetime, timezone
