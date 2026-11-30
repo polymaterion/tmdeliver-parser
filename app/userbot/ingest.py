@@ -36,7 +36,7 @@ async def ingest(pool, *, salt: str, source_id: int | None, chat_id: int, chat_t
     if get_profile is not None:
         try:
             profile_url = await get_profile()
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             log.warning("не удалось получить профиль автора: %s", type(e).__name__)
     async with pool.acquire() as conn:
         async with conn.transaction():
