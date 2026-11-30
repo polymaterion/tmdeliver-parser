@@ -1,6 +1,3 @@
--- Единый поток сообщений: юзербот -> хаб-группа -> роутер -> целевые чаты/топики.
-
--- «Городской ярлык» чата-источника (spb, moscow …): город по умолчанию, если в тексте города нет
 ALTER TABLE sources ADD COLUMN IF NOT EXISTS city TEXT;
 
 CREATE TABLE messages (
@@ -8,7 +5,7 @@ CREATE TABLE messages (
     source_id INT REFERENCES sources(id) ON DELETE SET NULL,
     chat_id BIGINT NOT NULL,
     message_id BIGINT NOT NULL,
-    topic_id BIGINT,                          -- id топика в чате-форуме (если есть)
+    topic_id BIGINT,
     chat_title TEXT,
     link TEXT,
     sent_at TIMESTAMPTZ NOT NULL,
@@ -17,16 +14,16 @@ CREATE TABLE messages (
     text TEXT NOT NULL,
     text_hash TEXT NOT NULL,
     simhash BIGINT,
-    status TEXT NOT NULL DEFAULT 'new',       -- new | duplicate
+    status TEXT NOT NULL DEFAULT 'new',
     duplicate_of BIGINT REFERENCES messages(id) ON DELETE SET NULL,
-    -- шаг 1: пересылка в хаб (делает юзербот)
-    hub_status TEXT NOT NULL DEFAULT 'pending',   -- pending | forwarded | copied | failed
+
+    hub_status TEXT NOT NULL DEFAULT 'pending',
     hub_message_id BIGINT,
     hub_attempts INT NOT NULL DEFAULT 0,
     hub_error TEXT,
     hub_at TIMESTAMPTZ,
-    -- шаг 2: классификация и рассылка (делает роутер в боте)
-    topic TEXT,                               -- jobs | housing | rides | NULL (не подошло)
+
+    topic TEXT,
     topic_score INT,
     topic_city TEXT,
     topic_info JSONB,
@@ -46,7 +43,7 @@ CREATE TABLE deliveries (
     dest_chat_id BIGINT NOT NULL,
     dest_thread_id BIGINT,
     dest_message_id BIGINT,
-    status TEXT NOT NULL DEFAULT 'pending',   -- pending | sent | failed
+    status TEXT NOT NULL DEFAULT 'pending',
     attempts INT NOT NULL DEFAULT 0,
     error TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
