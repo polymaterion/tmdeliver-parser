@@ -1,4 +1,3 @@
-"""Отправка уведомления: запасные варианты, если Telegram отклоняет кнопку профиля/разметку."""
 import asyncio
 from types import SimpleNamespace
 
