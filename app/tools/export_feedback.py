@@ -6,7 +6,6 @@ import sys
 from app.common.config import load_settings
 from app.common.db import create_pool
 
-
 async def main(path: str) -> None:
     s = load_settings()
     pool = await create_pool(s.database_url)
@@ -22,7 +21,6 @@ async def main(path: str) -> None:
         for r in rows:
             w.writerow(list(r.values()))
     print(f"Выгружено строк: {len(rows)} -> {path}")
-
 
 if __name__ == "__main__":
     asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "matches.csv"))
