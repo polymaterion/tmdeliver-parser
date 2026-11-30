@@ -28,7 +28,7 @@ class FakeMsg:
 
 class FakeClient:
     def __init__(self, members, *, total=None, hidden=False, me_admin=False, admins=(7,), trunc=None, msgs=(), flood_on=None):
-        self.members = members                     # [(User, role)] role: member|admin|owner
+        self.members = members
         self.total = total if total is not None else len(members)
         self.hidden, self.me_admin, self.admin_ids, self.trunc = hidden, me_admin, set(admins), trunc
         self.msgs, self.flood_on, self.calls = list(msgs), flood_on, 0
@@ -141,17 +141,17 @@ def test_hidden_list_note_and_all_mode_falls_back_to_messages():
 
 def test_truncated_list_is_completed_by_letter_search():
     mem = [(u, "member") for u in users(300)]
-    cl = FakeClient(mem, trunc=200)                              # Telegram отдал только 200 из 300
+    cl = FakeClient(mem, trunc=200)
     st = asyncio.run(run(cl, job(), rounds=6))
     assert st.job["status"] == "done" and len(st.rows) == 300 and st.job["progress"]["deep"]
 
 
 def test_messages_mode_stops_at_period_and_counts():
     a, b = users(2)
-    msgs = [FakeMsg(100 - i, a if i % 2 else b, NOW - timedelta(days=i, minutes=1)) for i in range(40)]   # 40 дней истории
+    msgs = [FakeMsg(100 - i, a if i % 2 else b, NOW - timedelta(days=i, minutes=1)) for i in range(40)]
     st = asyncio.run(run(FakeClient([], msgs=msgs), job("messages", 10)))
     assert st.job["status"] == "done"
-    assert st.rows[a.id]["msg_count"] + st.rows[b.id]["msg_count"] == 10          # только последние 10 дней
+    assert st.rows[a.id]["msg_count"] + st.rows[b.id]["msg_count"] == 10
     assert all(r["in_authors"] for r in st.rows.values())
 
 
@@ -174,7 +174,7 @@ async def _resume(client, st):
 
 def test_slice_limit_pauses_and_continues(monkeypatch):
     monkeypatch.setattr(M, "SLICE_REQUESTS", 3)
-    mem = [(u, "member") for u in users(1000)]                   # 5 страниц по 200 + запрос метаданных
+    mem = [(u, "member") for u in users(1000)]
     st = asyncio.run(run(FakeClient(mem), job(), rounds=5))
     assert st.job["status"] == "done" and len(st.rows) == 1000
 
