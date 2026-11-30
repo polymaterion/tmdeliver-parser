@@ -1,4 +1,3 @@
-"""Раскладка кнопок под уведомлением и ссылки на профиль."""
 import pytest
 
 from app.bot.render import VERDICTS, match_keyboard
