@@ -1,5 +1,3 @@
-"""Одноразовая интерактивная авторизация юзербота:
-docker compose run --rm -it userbot python -m app.userbot.login"""
 import asyncio
 
 from telethon import TelegramClient
