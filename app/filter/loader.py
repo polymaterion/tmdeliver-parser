@@ -40,6 +40,9 @@ class RuleSet:
     cities: list[dict] = field(default_factory=list)
     patterns: dict = field(default_factory=dict)
     scoring: dict = field(default_factory=dict)
+    places: list[dict] = field(default_factory=list)       # метро/районы для определения города (places*.json)
+    topics: dict = field(default_factory=dict)             # настройки тем (topics*.json: settings/topics/group_caps)
+    topic_rules: list[dict] = field(default_factory=list)  # правила тем (topics*.json: rules)
     mtimes: dict[str, float] = field(default_factory=dict)
 
 
@@ -88,6 +91,25 @@ def load_ruleset(base: str | Path) -> RuleSet:
             rs.patterns.setdefault("date_patterns", []).extend(d.get("date_patterns", []))
     for p in _files(base, "scoring"):
         _deep_update(rs.scoring, _read(p))
+    places: dict[str, dict] = {}
+    for p in _files(base, "places"):
+        for c in _read(p).get("places", []):
+            if c["id"] in places:
+                places[c["id"]].setdefault("aliases", []).extend(c.get("aliases", []))
+            else:
+                c.setdefault("aliases", [])
+                c.setdefault("weak", [])
+                c.setdefault("country", "RU")
+                places[c["id"]] = c
+    rs.places = list(places.values())
+    topic_rules: dict[str, dict] = {}
+    for p in _files(base, "topics"):
+        d = _read(p)
+        for k in ("settings", "topics", "group_caps"):
+            _deep_update(rs.topics.setdefault(k, {}), d.get(k, {}))
+        for r in d.get("rules", []):
+            topic_rules[r["id"]] = r
+    rs.topic_rules = list(topic_rules.values())
     for d in (base, base / "custom"):
         if d.is_dir():
             for p in d.glob("*.json"):

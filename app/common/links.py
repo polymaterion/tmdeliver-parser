@@ -1,10 +1,11 @@
-def message_link(username: str | None, chat_id: int, message_id: int) -> str | None:
-    """Ссылка на сообщение в публичном чате; для чатов без username — t.me/c/…"""
+def message_link(username: str | None, chat_id: int, message_id: int, topic_id: int | None = None) -> str | None:
+    """Ссылка на сообщение в публичном чате; для чатов без username — t.me/c/…; для форумов — с номером топика."""
+    mid = f"{topic_id}/{message_id}" if topic_id else f"{message_id}"
     if username:
-        return f"https://t.me/{username}/{message_id}"
+        return f"https://t.me/{username}/{mid}"
     s = str(chat_id)
     if s.startswith("-100"):
-        return f"https://t.me/c/{s[4:]}/{message_id}"
+        return f"https://t.me/c/{s[4:]}/{mid}"
     return None
 
 

@@ -1,0 +1,1097 @@
+{
+ "places": [
+  {
+   "id": "spb.devyatkino",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Девяткино",
+   "tk": "Девяткино",
+   "country": "RU",
+   "aliases": [
+    "девяткино",
+    "девяткин"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.grazhdansky",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Гражданский Проспект",
+   "tk": "Гражданский Проспект",
+   "country": "RU",
+   "aliases": [
+    "гражданский проспект",
+    "гражданский",
+    "гражданский пр"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.akademicheskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Академическая",
+   "tk": "Академическая",
+   "country": "RU",
+   "aliases": [
+    "академическая",
+    "академический",
+    "академическ"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.politekhnicheskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Политехническая",
+   "tk": "Политехническая",
+   "country": "RU",
+   "aliases": [
+    "политехническая"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.muzhestva",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Площадь Мужества",
+   "tk": "Площадь Мужества",
+   "country": "RU",
+   "aliases": [
+    "площадь мужества",
+    "пл мужества"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.lesnaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Лесная",
+   "tk": "Лесная",
+   "country": "RU",
+   "aliases": [
+    "лесная"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.vyborgskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Выборгская",
+   "tk": "Выборгская",
+   "country": "RU",
+   "aliases": [
+    "выборгская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.lenina",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Площадь Ленина",
+   "tk": "Площадь Ленина",
+   "country": "RU",
+   "aliases": [
+    "площадь ленина",
+    "пл ленина"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.chernyshevskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Чернышевская",
+   "tk": "Чернышевская",
+   "country": "RU",
+   "aliases": [
+    "чернышевская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.vosstaniya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Площадь Восстания",
+   "tk": "Площадь Восстания",
+   "country": "RU",
+   "aliases": [
+    "площадь восстания",
+    "пл восстания",
+    "площадь востания"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.vladimirskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Владимирская",
+   "tk": "Владимирская",
+   "country": "RU",
+   "aliases": [
+    "владимирская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.pushkinskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Пушкинская",
+   "tk": "Пушкинская",
+   "country": "RU",
+   "aliases": [
+    "пушкинская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.tekhnolog",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Технологический Институт",
+   "tk": "Технологический Институт",
+   "country": "RU",
+   "aliases": [
+    "технологический институт",
+    "технологический",
+    "технолог"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.baltiyskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Балтийская",
+   "tk": "Балтийская",
+   "country": "RU",
+   "aliases": [
+    "балтийская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.narvskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Нарвская",
+   "tk": "Нарвская",
+   "country": "RU",
+   "aliases": [
+    "нарвская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.kirovsky_zavod",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Кировский Завод",
+   "tk": "Кировский Завод",
+   "country": "RU",
+   "aliases": [
+    "кировский завод",
+    "кировского завода",
+    "кировский"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.avtovo",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Автово",
+   "tk": "Автово",
+   "country": "RU",
+   "aliases": [
+    "автово"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.leninsky",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Ленинский Проспект",
+   "tk": "Ленинский Проспект",
+   "country": "RU",
+   "aliases": [
+    "ленинский проспект",
+    "ленинский"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.veteranov",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Проспект Ветеранов",
+   "tk": "Проспект Ветеранов",
+   "country": "RU",
+   "aliases": [
+    "проспект ветеранов",
+    "пр ветеранов",
+    "ветеранов"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.parnas",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Парнас",
+   "tk": "Парнас",
+   "country": "RU",
+   "aliases": [
+    "парнас"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.prosveshcheniya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Проспект Просвещения",
+   "tk": "Проспект Просвещения",
+   "country": "RU",
+   "aliases": [
+    "проспект просвещения",
+    "пр просвещения",
+    "просвещения"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.ozerki",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Озерки",
+   "tk": "Озерки",
+   "country": "RU",
+   "aliases": [
+    "озерки"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.udelnaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Удельная",
+   "tk": "Удельная",
+   "country": "RU",
+   "aliases": [
+    "удельная"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.pionerskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Пионерская",
+   "tk": "Пионерская",
+   "country": "RU",
+   "aliases": [
+    "пионерская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.chernaya_rechka",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Черная Речка",
+   "tk": "Черная Речка",
+   "country": "RU",
+   "aliases": [
+    "черная речка",
+    "чёрная речка"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.petrogradskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Петроградская",
+   "tk": "Петроградская",
+   "country": "RU",
+   "aliases": [
+    "петроградская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.gorkovskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Горьковская",
+   "tk": "Горьковская",
+   "country": "RU",
+   "aliases": [
+    "горьковская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.nevsky",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Невский Проспект",
+   "tk": "Невский Проспект",
+   "country": "RU",
+   "aliases": [
+    "невский проспект"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.sennaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Сенная Площадь",
+   "tk": "Сенная Площадь",
+   "country": "RU",
+   "aliases": [
+    "сенная площадь",
+    "сенная"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.frunzenskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Фрунзенская",
+   "tk": "Фрунзенская",
+   "country": "RU",
+   "aliases": [
+    "фрунзенская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.mosk_vorota",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Московские Ворота",
+   "tk": "Московские Ворота",
+   "country": "RU",
+   "aliases": [
+    "московские ворота"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.elektrosila",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Электросила",
+   "tk": "Электросила",
+   "country": "RU",
+   "aliases": [
+    "электросила"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.park_pobedy",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Парк Победы",
+   "tk": "Парк Победы",
+   "country": "RU",
+   "aliases": [
+    "парк победы"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.moskovskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Московская",
+   "tk": "Московская",
+   "country": "RU",
+   "aliases": [
+    "московская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.zvezdnaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Звездная",
+   "tk": "Звездная",
+   "country": "RU",
+   "aliases": [
+    "звездная",
+    "звёздная"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.kupchino",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Купчино",
+   "tk": "Купчино",
+   "country": "RU",
+   "aliases": [
+    "купчино",
+    "купчин"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.begovaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Беговая",
+   "tk": "Беговая",
+   "country": "RU",
+   "aliases": [
+    "беговая"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.zenit",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Зенит",
+   "tk": "Зенит",
+   "country": "RU",
+   "aliases": [
+    "зенит"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.primorskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Приморская",
+   "tk": "Приморская",
+   "country": "RU",
+   "aliases": [
+    "приморская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.vasileostrovskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Василеостровская",
+   "tk": "Василеостровская",
+   "country": "RU",
+   "aliases": [
+    "василеостровская",
+    "васильевский остров",
+    "василеостровск"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.gostiny",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Гостиный Двор",
+   "tk": "Гостиный Двор",
+   "country": "RU",
+   "aliases": [
+    "гостиный двор"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.mayakovskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Маяковская",
+   "tk": "Маяковская",
+   "country": "RU",
+   "aliases": [
+    "маяковская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.elizarovskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Елизаровская",
+   "tk": "Елизаровская",
+   "country": "RU",
+   "aliases": [
+    "елизаровская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.lomonosovskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Ломоносовская",
+   "tk": "Ломоносовская",
+   "country": "RU",
+   "aliases": [
+    "ломоносовская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.proletarskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Пролетарская",
+   "tk": "Пролетарская",
+   "country": "RU",
+   "aliases": [
+    "пролетарская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.obukhovo",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Обухово",
+   "tk": "Обухово",
+   "country": "RU",
+   "aliases": [
+    "обухово"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.rybatskoe",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Рыбацкое",
+   "tk": "Рыбацкое",
+   "country": "RU",
+   "aliases": [
+    "рыбацкое"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.spasskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Спасская",
+   "tk": "Спасская",
+   "country": "RU",
+   "aliases": [
+    "спасская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.dostoevskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Достоевская",
+   "tk": "Достоевская",
+   "country": "RU",
+   "aliases": [
+    "достоевская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.ligovsky",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Лиговский Проспект",
+   "tk": "Лиговский Проспект",
+   "country": "RU",
+   "aliases": [
+    "лиговский проспект",
+    "лиговский"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.aleksandra_nevskogo",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Площадь Александра Невского",
+   "tk": "Площадь Александра Невского",
+   "country": "RU",
+   "aliases": [
+    "площадь александра невского",
+    "пл александра невского"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.novocherkasskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Новочеркасская",
+   "tk": "Новочеркасская",
+   "country": "RU",
+   "aliases": [
+    "новочеркасская",
+    "новочеркасск",
+    "новичерканск",
+    "новочерканск"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.ladozhskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Ладожская",
+   "tk": "Ладожская",
+   "country": "RU",
+   "aliases": [
+    "ладожская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.bolshevikov",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Проспект Большевиков",
+   "tk": "Проспект Большевиков",
+   "country": "RU",
+   "aliases": [
+    "проспект большевиков",
+    "большевиков"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.dybenko",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Улица Дыбенко",
+   "tk": "Улица Дыбенко",
+   "country": "RU",
+   "aliases": [
+    "улица дыбенко",
+    "дыбенко"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.komendantsky",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Комендантский Проспект",
+   "tk": "Комендантский Проспект",
+   "country": "RU",
+   "aliases": [
+    "комендантский проспект",
+    "комендантский",
+    "каменданский"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.staraya_derevnya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Старая Деревня",
+   "tk": "Старая Деревня",
+   "country": "RU",
+   "aliases": [
+    "старая деревня"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.krestovsky",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Крестовский Остров",
+   "tk": "Крестовский Остров",
+   "country": "RU",
+   "aliases": [
+    "крестовский остров",
+    "крестовский"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.chkalovskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Чкаловская",
+   "tk": "Чкаловская",
+   "country": "RU",
+   "aliases": [
+    "чкаловская",
+    "чкаловский"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.sportivnaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Спортивная",
+   "tk": "Спортивная",
+   "country": "RU",
+   "aliases": [
+    "спортивная"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.admiralteyskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Адмиралтейская",
+   "tk": "Адмиралтейская",
+   "country": "RU",
+   "aliases": [
+    "адмиралтейская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.sadovaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Садовая",
+   "tk": "Садовая",
+   "country": "RU",
+   "aliases": [
+    "садовая"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.zvenigorodskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Звенигородская",
+   "tk": "Звенигородская",
+   "country": "RU",
+   "aliases": [
+    "звенигородская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.obvodny",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Обводный Канал",
+   "tk": "Обводный Канал",
+   "country": "RU",
+   "aliases": [
+    "обводный канал"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.volkovskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Волковская",
+   "tk": "Волковская",
+   "country": "RU",
+   "aliases": [
+    "волковская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.bukharestskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Бухарестская",
+   "tk": "Бухарестская",
+   "country": "RU",
+   "aliases": [
+    "бухарестская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.mezhdunarodnaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Международная",
+   "tk": "Международная",
+   "country": "RU",
+   "aliases": [
+    "международная"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.slavy",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Проспект Славы",
+   "tk": "Проспект Славы",
+   "country": "RU",
+   "aliases": [
+    "проспект славы"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.dunayskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Дунайская",
+   "tk": "Дунайская",
+   "country": "RU",
+   "aliases": [
+    "дунайская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.shushary",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Шушары",
+   "tk": "Шушары",
+   "country": "RU",
+   "aliases": [
+    "шушары"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.gorny",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Горный Институт",
+   "tk": "Горный Институт",
+   "country": "RU",
+   "aliases": [
+    "горный институт"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.teatralnaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Театральная",
+   "tk": "Театральная",
+   "country": "RU",
+   "aliases": [
+    "театральная"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.yugo_zapad",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Юго Западная",
+   "tk": "Юго Западная",
+   "country": "RU",
+   "aliases": [
+    "юго западная"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.putilovskaya",
+   "city": "spb",
+   "kind": "metro",
+   "ru": "Путиловская",
+   "tk": "Путиловская",
+   "country": "RU",
+   "aliases": [
+    "путиловская"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.kolpino",
+   "city": "spb",
+   "kind": "area",
+   "ru": "Колпино",
+   "tk": "Колпино",
+   "country": "RU",
+   "aliases": [
+    "колпино"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.murino",
+   "city": "spb",
+   "kind": "area",
+   "ru": "Мурино",
+   "tk": "Мурино",
+   "country": "RU",
+   "aliases": [
+    "мурино"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.kudrovo",
+   "city": "spb",
+   "kind": "area",
+   "ru": "Кудрово",
+   "tk": "Кудрово",
+   "country": "RU",
+   "aliases": [
+    "кудрово"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.bugry",
+   "city": "spb",
+   "kind": "area",
+   "ru": "Бугры",
+   "tk": "Бугры",
+   "country": "RU",
+   "aliases": [
+    "бугры"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.pargolovo",
+   "city": "spb",
+   "kind": "area",
+   "ru": "Парголово",
+   "tk": "Парголово",
+   "country": "RU",
+   "aliases": [
+    "парголово"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.sestroretsk",
+   "city": "spb",
+   "kind": "area",
+   "ru": "Сестрорецк",
+   "tk": "Сестрорецк",
+   "country": "RU",
+   "aliases": [
+    "сестрорецк"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.vsevolozhsk",
+   "city": "spb",
+   "kind": "area",
+   "ru": "Всеволожск",
+   "tk": "Всеволожск",
+   "country": "RU",
+   "aliases": [
+    "всеволожск"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.yanino",
+   "city": "spb",
+   "kind": "area",
+   "ru": "Янино",
+   "tk": "Янино",
+   "country": "RU",
+   "aliases": [
+    "янино"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.lakhta",
+   "city": "spb",
+   "kind": "area",
+   "ru": "Лахта",
+   "tk": "Лахта",
+   "country": "RU",
+   "aliases": [
+    "лахта",
+    "лахтинский"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.pulkovskoe",
+   "city": "spb",
+   "kind": "area",
+   "ru": "Пулковское Шоссе",
+   "tk": "Пулковское Шоссе",
+   "country": "RU",
+   "aliases": [
+    "пулковское шоссе",
+    "пулковское"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.peterhof",
+   "city": "spb",
+   "kind": "area",
+   "ru": "Петергоф",
+   "tk": "Петергоф",
+   "country": "RU",
+   "aliases": [
+    "петергоф"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.kronstadt",
+   "city": "spb",
+   "kind": "area",
+   "ru": "Кронштадт",
+   "tk": "Кронштадт",
+   "country": "RU",
+   "aliases": [
+    "кронштадт"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.pushkin_town",
+   "city": "spb",
+   "kind": "area",
+   "ru": "Царское Село",
+   "tk": "Царское Село",
+   "country": "RU",
+   "aliases": [
+    "царское село"
+   ],
+   "weak": []
+  },
+  {
+   "id": "spb.novosaratovka",
+   "city": "spb",
+   "kind": "area",
+   "ru": "Новосаратовка",
+   "tk": "Новосаратовка",
+   "country": "RU",
+   "aliases": [
+    "новосаратовка"
+   ],
+   "weak": []
+  }
+ ]
+}

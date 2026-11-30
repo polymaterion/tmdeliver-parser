@@ -22,6 +22,7 @@ class Settings:
     config_path: str
     locales_dir: str
     migrations_dir: str
+    routes_path: str
     hash_salt: str
     log_level: str
     tg_api_id: int = 0
@@ -38,6 +39,7 @@ def load_settings(need_userbot: bool = False, need_bot: bool = False) -> Setting
         config_path=_env("CONFIG_PATH", "config/chats.yml"),
         locales_dir=_env("LOCALES_DIR", "locales"),
         migrations_dir=_env("MIGRATIONS_DIR", "migrations"),
+        routes_path=_env("ROUTES_PATH", "config/routes.yml"),
         hash_salt=_env("HASH_SALT", "change-me"),
         log_level=_env("LOG_LEVEL", "INFO"),
     )
@@ -62,4 +64,36 @@ def load_chats_config(path: str) -> dict:
     d.setdefault("notify_window_minutes", 720)
     d.setdefault("default_language", "ru")
     data.setdefault("sources", [])
+    return data
+
+
+def load_routes(path: str) -> dict:
+    """Хаб и маршруты (config/routes.yml). Нет файла или hub.chat_id — единый поток выключен,
+    система работает как раньше (только фильтр попутчиков)."""
+    p = Path(path)
+    data = (yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else None) or {}
+    hub = data.setdefault("hub", {}) or {}
+    data["hub"] = hub
+    hub["chat_id"] = int(hub["chat_id"]) if hub.get("chat_id") else None
+    hub.setdefault("interval_seconds", 3)        # пауза между пересылками в хаб (лимиты Telegram)
+    hub.setdefault("max_age_hours", 24)          # старше — в хаб уже не пересылаем
+    data.setdefault("dedup_days", 14)
+    data.setdefault("min_chars", 8)
+    r = data.setdefault("router", {}) or {}
+    data["router"] = r
+    r.setdefault("interval_seconds", 3)          # пауза между отправками в целевые чаты
+    r.setdefault("max_attempts", 3)
+    r.setdefault("unknown_city", "skip")         # skip | any
+    routes = []
+    for item in data.get("routes") or []:
+        dest = item.get("dest") or {}
+        if not item.get("topic") or not dest.get("chat_id"):
+            continue
+        routes.append({
+            "id": str(item.get("id") or f"{item['topic']}_{item.get('city') or 'any'}"),
+            "topic": str(item["topic"]), "city": (str(item["city"]) if item.get("city") else None),
+            "chat_id": int(dest["chat_id"]), "thread_id": int(dest["thread_id"]) if dest.get("thread_id") else None,
+        })
+    data["routes"] = routes
+    data["enabled"] = bool(hub["chat_id"])
     return data

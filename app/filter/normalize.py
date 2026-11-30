@@ -34,8 +34,11 @@ _SPEAKER = re.compile(r"^[^\n:]{1,30}:[ \t]*\n")
 _PHONE = re.compile(r"(?<![\w])\+?\d[\d\s\-()]{7,}\d(?!\w)")
 
 
+_CAMEL = re.compile(r"(?<=[a-zа-яё])(?=[A-ZА-ЯЁ])")
+
+
 def _prep(text: str) -> str:
-    t = unicodedata.normalize("NFC", text).lower()
+    t = _CAMEL.sub(" ", unicodedata.normalize("NFKC", text)).lower()   # «ДашогузАшхабад» -> «дашогуз ашхабад»   # NFKC: «𝐊𝐚𝐳𝐚𝐧» (жирный математический шрифт) -> «kazan»
     t = "".join(_MAP.get(ch, ch) for ch in t)
     t = unicodedata.normalize("NFKD", t)
     return "".join(c for c in t if not unicodedata.combining(c))

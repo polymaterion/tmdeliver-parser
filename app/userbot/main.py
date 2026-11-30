@@ -14,11 +14,14 @@ from telethon.tl.types import User
 from telethon.errors import (AuthKeyError, ChannelPrivateError, FloodWaitError,
                              UsernameInvalidError, UsernameNotOccupiedError)
 
-from app.common.config import load_chats_config, load_settings
+from app.common.config import load_chats_config, load_routes, load_settings
 from app.common.db import create_pool, get_setting, migrate, set_setting
 from app.common.links import message_link, profile_link
 from app.common.logging_setup import setup_logging
 from app.filter.engine import FilterEngine
+from app.userbot.hub import hub_loop
+from app.userbot.ingest import ingest
+from app.userbot.members import MembersWorker, PgStore
 from app.userbot.pipeline import process
 
 log = logging.getLogger("userbot")
@@ -41,6 +44,10 @@ class Userbot:
         self._dialogs: dict[int, object] = {}        # кэш peer_id -> entity (только для поиска по числовому id)
         self._dialogs_at = -1e9
         self._numeric_refs: list[str] = []
+        self.routes = load_routes(getattr(settings, "routes_path", "config/routes.yml"))       # хаб и маршруты (config/routes.yml)
+        self.hub = None                                       # entity хаб-группы (после resolve_hub)
+        # чаты, которые никогда не читаем как источники: хаб и целевые чаты (иначе будет петля)
+        self._skip_chats = ({self.routes["hub"]["chat_id"]} | {r["chat_id"] for r in self.routes["routes"]}) - {None}
 
     # ---------------- источники ----------------
     async def seed_sources(self) -> None:
@@ -49,9 +56,9 @@ class Userbot:
             if not ref:
                 continue
             await self.pool.execute(
-                "INSERT INTO sources(ref, title, enabled, origin) VALUES($1,$2,$3,'config') "
-                "ON CONFLICT (ref) DO UPDATE SET title=COALESCE(EXCLUDED.title, sources.title)",
-                ref, item.get("title"), bool(item.get("enabled", True)))
+                "INSERT INTO sources(ref, title, enabled, origin, city) VALUES($1,$2,$3,'config',$4) "
+                "ON CONFLICT (ref) DO UPDATE SET title=COALESCE(EXCLUDED.title, sources.title), city=EXCLUDED.city",
+                ref, item.get("title"), bool(item.get("enabled", True)), str(item["city"]) if item.get("city") else None)
 
     async def _entity_by_id(self, num: int):
         """Чат по числовому id (в т.ч. приватный), если аккаунт в нём состоит.
@@ -72,6 +79,17 @@ class Userbot:
             else:
                 break
         raise ValueError("чат не найден среди диалогов аккаунта (вступите в него)")
+
+    async def resolve_hub(self) -> None:
+        """Находит хаб-группу среди диалогов аккаунта (аккаунт должен в ней состоять)."""
+        hid = self.routes["hub"]["chat_id"]
+        self._numeric_refs.append(str(hid))
+        self._dialogs_at = -1e9                      # принудительно перечитать диалоги: хаба в кэше ещё нет
+        try:
+            self.hub = await self._entity_by_id(hid)
+            log.info("хаб подключён: %s", hid)
+        except Exception as e:  # noqa: BLE001
+            log.warning("хаб недоступен (%s): добавьте аккаунт юзербота в группу-хаб", str(e)[:80])
 
     def _all_wanted_ids(self) -> set[int]:
         out: set[int] = set()
@@ -136,9 +154,17 @@ class Userbot:
         username = sender.username or next((u.username for u in (sender.usernames or []) if u.active), None)
         return profile_link(username, sender.id)
 
+    @staticmethod
+    def _topic_id(msg) -> int | None:
+        """Номер топика в чате-форуме (для ссылки); в обычных чатах — None."""
+        rt = getattr(msg, "reply_to", None)
+        if rt is None or not getattr(rt, "forum_topic", False):
+            return None
+        return getattr(rt, "reply_to_top_id", None) or getattr(rt, "reply_to_msg_id", None)
+
     async def handle(self, chat_id: int, msg) -> None:
         src = self.sources.get(chat_id)
-        if not src or not getattr(msg, "message", None) or not self._mark_seen(chat_id, msg.id):
+        if not src or chat_id in self._skip_chats or not getattr(msg, "message", None) or not self._mark_seen(chat_id, msg.id):
             return
         if msg.id > self.watermark.get(chat_id, 0):
             self.watermark[chat_id] = msg.id
@@ -157,6 +183,22 @@ class Userbot:
                 self.counters["stored"] += 1
         except Exception:  # noqa: BLE001
             log.exception("ошибка обработки chat=%s msg=%s", chat_id, msg.id)
+        if self.routes["enabled"]:
+            sender = getattr(msg, "sender", None)
+            if getattr(msg, "via_bot_id", None) or getattr(sender, "bot", False):
+                return                                  # сообщения ботов в общий поток не берём
+            try:
+                topic_id = self._topic_id(msg)
+                r2 = await ingest(
+                    self.pool, salt=self.s.hash_salt, source_id=src["id"], chat_id=chat_id, chat_title=src["title"],
+                    message_id=msg.id, topic_id=topic_id, link=message_link(src["username"], chat_id, msg.id, topic_id),
+                    sender_id=msg.sender_id, text=msg.message, sent_at=msg.date.astimezone(timezone.utc),
+                    get_profile=lambda: self._profile(msg), min_chars=int(self.routes["min_chars"]),
+                    dedup_days=int(self.routes["dedup_days"]))
+                if r2 == "stored":
+                    self.counters["queued"] = self.counters.get("queued", 0) + 1
+            except Exception:  # noqa: BLE001
+                log.exception("ошибка записи в общий поток chat=%s msg=%s", chat_id, msg.id)
 
     async def on_new(self, event) -> None:
         if event.is_private:                    # личные переписки не читаем
@@ -189,8 +231,10 @@ class Userbot:
 
     async def publish_status(self) -> None:
         """«Пульс» для команды /diag в боте."""
+        hub_queue = await self.pool.fetchval("SELECT count(*) FROM messages WHERE hub_status='pending'") if self.routes["enabled"] else None
         await set_setting(self.pool, "userbot_status", {
-            "ts": time.time(), "connected": len(self.sources), "total": self._total_enabled, **self.counters})
+            "ts": time.time(), "connected": len(self.sources), "total": self._total_enabled, **self.counters,
+            "hub": bool(self.hub), "hub_queue": hub_queue})
 
     async def flush_watermarks(self) -> None:
         for cid in list(self._dirty):
@@ -225,7 +269,7 @@ class Userbot:
                 self.s.tg_session_path, self.s.tg_api_id, self.s.tg_api_hash,
                 connection_retries=-1, retry_delay=5, auto_reconnect=True, sequential_updates=True)
             self.client.add_event_handler(self.on_new, events.NewMessage(incoming=True))
-            task = None
+            task = hub_task = mtask = None
             try:
                 await self.client.connect()
                 if not await self.client.is_user_authorized():
@@ -236,7 +280,11 @@ class Userbot:
                 await self.gap_fill()
                 await self.publish_status()
                 task = asyncio.create_task(self.maintenance())
-                log.info("юзербот запущен, источников: %d", len(self.sources))
+                if self.routes["enabled"]:
+                    await self.resolve_hub()
+                    hub_task = asyncio.create_task(hub_loop(self))
+                log.info("юзербот запущен, источников: %d, общий поток: %s", len(self.sources), "вкл" if self.routes["enabled"] else "выкл")
+                mtask = asyncio.create_task(MembersWorker(self.client, PgStore(self.pool)).run())   # реестр участников (/members)
                 delay = 5
                 await self.client.run_until_disconnected()
             except AuthKeyError:
@@ -248,8 +296,9 @@ class Userbot:
             except Exception as e:  # noqa: BLE001
                 log.exception("соединение потеряно: %s", type(e).__name__)
             finally:
-                if task:
-                    task.cancel()
+                for t in (task, hub_task, mtask):
+                    if t:
+                        t.cancel()
                 await self.flush_watermarks()
                 try:
                     await self.client.disconnect()

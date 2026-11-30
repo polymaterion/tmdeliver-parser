@@ -1,0 +1,325 @@
+{
+ "version": 1,
+ "settings": {
+  "min_chars": 8,
+  "lead": 10,
+  "rides_tm_min": 25,
+  "city_cap_bonus": 20
+ },
+ "topics": {
+  "jobs": {
+   "title": "Работа",
+   "min_score": 40
+  },
+  "housing": {
+   "title": "Жильё",
+   "min_score": 40
+  },
+  "rides": {
+   "title": "Попутчики и такси",
+   "min_score": 25
+  }
+ },
+ "group_caps": {
+  "j_core": 50,
+  "j_pro": 30,
+  "j_pay": 20,
+  "j_shift": 25,
+  "j_taxi": 45,
+  "j_need": 25,
+  "r_trip": 35,
+  "h_core": 40,
+  "h_place": 30,
+  "h_weak": 8,
+  "h_person": 5,
+  "h_ctx": 25,
+  "h_metro": 15,
+  "r_taxi": 40,
+  "r_pax": 25,
+  "r_car": 35,
+  "r_geo": 20,
+  "r_neg": 60
+ },
+ "rules": [
+  {
+   "id": "jobs.word",
+   "topic": "jobs",
+   "group": "j_core",
+   "score": 40,
+   "patterns": [
+    "{JOB_WORK}"
+   ],
+   "desc": {
+    "ru": "упомянута работа/вакансия"
+   }
+  },
+  {
+   "id": "jobs.vacancy",
+   "topic": "jobs",
+   "group": "j_core",
+   "score": 40,
+   "patterns": [
+    "{JOB_VAC}"
+   ],
+   "desc": {
+    "ru": "вакансия: «требуется/набираем»"
+   }
+  },
+  {
+   "id": "jobs.need_people",
+   "topic": "jobs",
+   "group": "j_need",
+   "score": 25,
+   "type": "regex",
+   "patterns": [
+    "{NEED_RU} ~ celavek[a-z]*",
+    "[0-9]+ celavek[a-z]*"
+   ],
+   "desc": {
+    "ru": "нужно N человек"
+   }
+  },
+  {
+   "id": "jobs.service",
+   "topic": "jobs",
+   "group": "j_core",
+   "score": 30,
+   "patterns": [
+    "{JOB_SERVICE}"
+   ],
+   "desc": {
+    "ru": "объявление об услуге (парикмахер и т.п.)"
+   }
+  },
+  {
+   "id": "jobs.profession",
+   "topic": "jobs",
+   "group": "j_pro",
+   "score": 15,
+   "patterns": [
+    "{JOB_PRO}"
+   ],
+   "desc": {
+    "ru": "профессия или вид работ"
+   }
+  },
+  {
+   "id": "jobs.pay",
+   "topic": "jobs",
+   "group": "j_pay",
+   "score": 10,
+   "patterns": [
+    "{JOB_PAY}"
+   ],
+   "desc": {
+    "ru": "оплата/ставка"
+   }
+  },
+  {
+   "id": "jobs.shift",
+   "topic": "jobs",
+   "group": "j_shift",
+   "score": 20,
+   "patterns": [
+    "{JOB_SHIFT}"
+   ],
+   "desc": {
+    "ru": "смена/график"
+   }
+  },
+  {
+   "id": "jobs.schedule",
+   "topic": "jobs",
+   "group": "j_shift",
+   "score": 15,
+   "type": "regex",
+   "patterns": [
+    "[2-7]/[0-7]"
+   ],
+   "desc": {
+    "ru": "график вида 6/1, 5/2"
+   }
+  },
+  {
+   "id": "jobs.per_unit",
+   "topic": "jobs",
+   "group": "j_pay",
+   "score": 10,
+   "patterns": [
+    "{JOB_PER}"
+   ],
+   "desc": {
+    "ru": "оплата за смену/день/час"
+   }
+  },
+  {
+   "id": "jobs.taxi_account",
+   "topic": "jobs",
+   "group": "j_taxi",
+   "score": 45,
+   "patterns": [
+    "{RIDE_TAXI} ~ {ACCOUNT}",
+    "{ACCOUNT} ~ {RIDE_TAXI}"
+   ],
+   "desc": {
+    "ru": "подключение к такси-парку (работа водителем)"
+   }
+  },
+  {
+   "id": "housing.dwelling",
+   "topic": "housing",
+   "group": "h_core",
+   "score": 40,
+   "patterns": [
+    "{HOUS_DWELL}"
+   ],
+   "desc": {
+    "ru": "квартира/комната/студия/съём"
+   }
+  },
+  {
+   "id": "housing.place_for_person",
+   "topic": "housing",
+   "group": "h_place",
+   "score": 30,
+   "patterns": [
+    "{HOUS_PLACE} ~ {HOUS_PERSON}",
+    "{HOUS_PERSON} ~ {HOUS_PLACE}"
+   ],
+   "desc": {
+    "ru": "место для человека"
+   }
+  },
+  {
+   "id": "housing.weak",
+   "topic": "housing",
+   "group": "h_weak",
+   "score": 8,
+   "patterns": [
+    "{HOUS_WEAK}"
+   ],
+   "desc": {
+    "ru": "упомянуто жильё/проживание"
+   }
+  },
+  {
+   "id": "housing.person",
+   "topic": "housing",
+   "group": "h_person",
+   "score": 5,
+   "patterns": [
+    "{HOUS_PERSON}"
+   ],
+   "requires_groups": [
+    "h_core",
+    "h_place"
+   ],
+   "any_required": true,
+   "desc": {
+    "ru": "для кого жильё (парень/девушка/семья)"
+   }
+  },
+  {
+   "id": "housing.context",
+   "topic": "housing",
+   "group": "h_ctx",
+   "score": 12,
+   "patterns": [
+    "{HOUS_CTX}"
+   ],
+   "requires_groups": [
+    "h_core",
+    "h_place"
+   ],
+   "any_required": true,
+   "desc": {
+    "ru": "условия: регистрация, залог, цена, месяц"
+   }
+  },
+  {
+   "id": "rides.taxi",
+   "topic": "rides",
+   "group": "r_taxi",
+   "score": 40,
+   "patterns": [
+    "{RIDE_TAXI}"
+   ],
+   "desc": {
+    "ru": "такси/трансфер"
+   }
+  },
+  {
+   "id": "rides.passengers",
+   "topic": "rides",
+   "group": "r_pax",
+   "score": 25,
+   "patterns": [
+    "{RIDE_PAX}"
+   ],
+   "desc": {
+    "ru": "перевозка пассажиров/попутчики"
+   }
+  },
+  {
+   "id": "rides.free_car",
+   "topic": "rides",
+   "group": "r_car",
+   "score": 35,
+   "patterns": [
+    "{RIDE_FREE} {RIDE_CAR}"
+   ],
+   "desc": {
+    "ru": "свободная машина"
+   }
+  },
+  {
+   "id": "rides.car_available",
+   "topic": "rides",
+   "group": "r_car",
+   "score": 30,
+   "patterns": [
+    "{RIDE_CAR} ~ {SEEK_BAR}"
+   ],
+   "desc": {
+    "ru": "есть машина"
+   }
+  },
+  {
+   "id": "rides.trip_words",
+   "topic": "rides",
+   "group": "r_trip",
+   "score": 35,
+   "patterns": [
+    "{RIDE_TRIP}"
+   ],
+   "desc": {
+    "ru": "регулярные рейсы/поездки"
+   }
+  },
+  {
+   "id": "rides.car_available_rev",
+   "topic": "rides",
+   "group": "r_car",
+   "score": 30,
+   "patterns": [
+    "{SEEK_BAR} {RIDE_CAR}"
+   ],
+   "desc": {
+    "ru": "есть машина"
+   }
+  },
+  {
+   "id": "rides.taxi_account_neg",
+   "topic": "rides",
+   "group": "r_neg",
+   "score": -60,
+   "patterns": [
+    "{RIDE_TAXI} ~ {ACCOUNT}",
+    "{ACCOUNT} ~ {RIDE_TAXI}"
+   ],
+   "desc": {
+    "ru": "это набор в таксопарк, а не поездка"
+   }
+  }
+ ]
+}

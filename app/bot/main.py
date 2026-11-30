@@ -19,7 +19,9 @@ from aiogram.types import InlineKeyboardMarkup as Kb
 
 from app.bot.render import (CATEGORIES, VERDICTS, esc, mark_verdict, fmt_date, match_keyboard,
                             render_match, route_text)
-from app.common.config import load_chats_config, load_settings
+from app.bot import members_cmd
+from app.bot.routing import TOPIC_TITLES, router_loop
+from app.common.config import load_chats_config, load_routes, load_settings
 from app.common.db import create_pool, get_setting, migrate, set_setting
 from app.common.i18n import I18n
 from app.common.logging_setup import setup_logging
@@ -259,7 +261,32 @@ async def cmd_diag(m: Message):
            FROM matches WHERE created_at > now() - interval '24 hours'""", thr, cats, int(d["notify_window_minutes"]))
     lines.append(T(lang, "diag-matches", m24=r["m24"], pending=r["pending"], failed=r["failed"]))
     lines.append(T(lang, "diag-settings", thr=thr, notif=T(lang, "on" if on else "off"), cats=len(cats), allcats=len(CATEGORIES)))
+    if S["routes"]["enabled"]:
+        q = await pool.fetchrow(
+            """SELECT count(*) FILTER (WHERE hub_status='pending') hub_wait,
+                      count(*) FILTER (WHERE hub_status IN ('forwarded','copied') AND created_at > now() - interval '24 hours') hub_ok,
+                      count(*) FILTER (WHERE hub_status='failed' AND created_at > now() - interval '24 hours') hub_fail,
+                      count(*) FILTER (WHERE status='duplicate' AND created_at > now() - interval '24 hours') dups,
+                      count(*) FILTER (WHERE hub_status IN ('forwarded','copied') AND routed_at IS NULL) route_wait
+               FROM messages""")
+        dl = await pool.fetchrow(
+            """SELECT count(*) FILTER (WHERE status='sent' AND sent_at > now() - interval '24 hours') ok,
+                      count(*) FILTER (WHERE status='pending') wait, count(*) FILTER (WHERE status='failed') fail FROM deliveries""")
+        tps = await pool.fetch("SELECT coalesce(topic,'-') t, count(*) n FROM messages WHERE routed_at > now() - interval '24 hours' GROUP BY 1 ORDER BY 2 DESC")
+        hub_ok = bool((st or {}).get("hub"))
+        lines += ["", "<b>Общий поток</b>",
+                  f"Хаб: {'подключён' if hub_ok else 'НЕ подключён (аккаунт юзербота должен состоять в группе)'}; в очереди {q['hub_wait']}, "
+                  f"переслано за 24 ч {q['hub_ok']}, ошибок {q['hub_fail']}, дубликатов отброшено {q['dups']}",
+                  f"Роутер: ждёт классификации {q['route_wait']}; доставок за 24 ч {dl['ok']}, в очереди {dl['wait']}, ошибок {dl['fail']}",
+                  "Темы за 24 ч: " + (", ".join(f"{TOPIC_TITLES.get(r['t'], 'не подошло')} {r['n']}" for r in tps) or "нет данных")]
     await m.answer("\n".join(lines))
+
+
+@router.message(Command("here"))
+async def cmd_here(m: Message):
+    """Скрытая служебная команда: показывает id чата и топика (для config/routes.yml). В группе: /here@имя_бота."""
+    thread = m.message_thread_id if m.is_topic_message else None
+    await m.answer(f"chat_id: <code>{m.chat.id}</code>\nthread_id: <code>{thread if thread else '-'}</code>")
 
 
 @router.message(Command("export"))
@@ -401,6 +428,7 @@ async def main() -> None:
     S["cfg"] = load_chats_config(s.config_path)
     S["i18n"] = I18n(s.locales_dir, S["cfg"]["defaults"]["default_language"])
     S["engine"] = FilterEngine.from_dir(s.rules_dir)
+    S["routes"] = load_routes(s.routes_path)
     S["admins"] = set(s.admin_ids)
     S["pool"] = await create_pool(s.database_url)
     await migrate(S["pool"], s.migrations_dir)
@@ -408,13 +436,20 @@ async def main() -> None:
     dp = Dispatcher()
     dp.message.middleware(AdminOnly())
     dp.callback_query.middleware(AdminOnly())
+    members_cmd.setup(S["pool"], S["admins"], s.hash_salt)      # реестр участников (/members)
+    dp.include_router(members_cmd.members_router)
     dp.include_router(router)
     await set_commands(bot)
     task = asyncio.create_task(notifier(bot))
+    rtask = asyncio.create_task(router_loop(bot, S["pool"], S["routes"], s.rules_dir)) if S["routes"]["enabled"] else None
+    mtask = asyncio.create_task(members_cmd.members_notifier(bot))
     try:
         await dp.start_polling(bot)
     finally:
         task.cancel()
+        if rtask:
+            rtask.cancel()
+        mtask.cancel()
 
 
 if __name__ == "__main__":

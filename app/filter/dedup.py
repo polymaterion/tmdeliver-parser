@@ -25,3 +25,10 @@ def simhash(skeleton_text: str) -> int:
 
 def hamming(a: int, b: int) -> int:
     return ((a ^ b) & _MASK).bit_count()
+
+
+def signature(text: str) -> tuple[str, str, int]:
+    """(скелет, точный хэш, simhash) для любого текста: телефоны и «Имя:» в начале не учитываются."""
+    from .normalize import extract_phones, skeleton, strip_speaker
+    sk = skeleton(extract_phones(strip_speaker(text or ""))[0])
+    return sk, text_hash(sk), simhash(sk)
