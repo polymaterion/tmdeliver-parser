@@ -31,7 +31,7 @@ log = logging.getLogger("bot")
 router = Router()
 _SRC_RE = re.compile(r"^(?:https?://)?(?:t\.me/)?@?([A-Za-z][A-Za-z0-9_]{3,31})/?$")
 
-# глобальное состояние процесса (заполняется в main)
+
 S: dict = {}
 
 
@@ -39,7 +39,7 @@ class AdminOnly(BaseMiddleware):
     async def __call__(self, handler, event, data):
         user = getattr(event, "from_user", None)
         if not user or user.id not in S["admins"]:
-            return None  # молча игнорируем посторонних
+            return None
         return await handler(event, data)
 
 
@@ -73,7 +73,7 @@ def T(lang: str, key: str, /, **kw) -> str:
     return S["i18n"].t(lang, key, **kw)
 
 
-# ---------------------------------------------------------------- команды
+
 @router.message(Command("start", "help"))
 async def cmd_start(m: Message):
     await lang_of(m.from_user.id, m.from_user.language_code)
@@ -143,7 +143,7 @@ async def cb_lang(c: CallbackQuery):
     await safe_edit_text(c, text, kb)
 
 
-# ---------------------------------------------------------------- источники
+
 async def sources_view(uid: int):
     lang = await lang_of(uid)
     rows = await S["pool"].fetch("SELECT * FROM sources ORDER BY id")
@@ -194,7 +194,7 @@ async def cmd_add_source(m: Message, command: CommandObject):
     await m.answer(T(lang, "add-source-ok"))
 
 
-# ---------------------------------------------------------------- оценки и статусы
+
 async def _match(mid: int) -> dict | None:
     r = await S["pool"].fetchrow("SELECT * FROM matches WHERE id=$1", mid)
     return dict(r) if r else None
@@ -208,20 +208,20 @@ async def _verdict(mid: int, uid: int) -> str | None:
 async def cb_feedback(c: CallbackQuery):
     _, mid, code = c.data.split(":")
     lang = await lang_of(c.from_user.id)
-    if code not in VERDICTS:              # старые уведомления с удалённой кнопкой «Дубликат»
+    if code not in VERDICTS:
         return await c.answer()
     if not await S["pool"].fetchval("SELECT 1 FROM matches WHERE id=$1", int(mid)):
         return await c.answer(T(lang, "no-match"))
     await S["pool"].execute(
         "INSERT INTO feedback(match_id,user_id,verdict) VALUES($1,$2,$3) ON CONFLICT (match_id,user_id) DO UPDATE SET verdict=$3, created_at=now()",
         int(mid), c.from_user.id, VERDICTS[code])
-    await c.answer(T(lang, "fb-saved"))   # сначала отвечаем — это снимает «часики» на кнопке
+    await c.answer(T(lang, "fb-saved"))
     kb = mark_verdict(c.message.reply_markup, S["i18n"], lang, VERDICTS[code])
     if kb is not None:
         await safe_edit_markup(c, kb)
 
 
-# ---------------------------------------------------------------- статистика, выгрузка, тест
+
 @router.message(Command("stats"))
 async def cmd_stats(m: Message):
     lang = await lang_of(m.from_user.id)
@@ -321,7 +321,7 @@ async def cmd_test(m: Message, command: CommandObject):
     await m.answer(out)
 
 
-# ---------------------------------------------------------------- рассылка уведомлений
+
 @router.callback_query()
 async def cb_unknown(c: CallbackQuery):
     """Кнопки удалённых функций (например, «Контакт» в старых уведомлениях) — просто снимаем «часики»."""
@@ -335,7 +335,7 @@ async def on_error(event: ErrorEvent) -> bool:
     if cq:
         try:
             await cq.answer()
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
     return True
 
@@ -361,7 +361,7 @@ async def _deliver(bot: Bot, uid: int, m: dict, lang: str):
         except TelegramBadRequest as e:
             last = e
             log.warning("Telegram отклонил уведомление (%s): %s", name, str(e.message)[:120])
-    raise last  # type: ignore[misc]
+    raise last
 
 
 async def send_match(bot: Bot, m: dict) -> bool:
@@ -380,7 +380,7 @@ async def send_match(bot: Bot, m: dict) -> bool:
                 log.warning("пользователь %s заблокировал бота или не начал диалог (/start)", uid)
                 delivered = True
                 break
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 log.warning("не удалось отправить уведомление match=%s: %s %s", m.get("id"), type(e).__name__, str(getattr(e, "message", e))[:120])
                 await asyncio.sleep(2)
         await asyncio.sleep(0.4)
@@ -404,12 +404,12 @@ async def notifier(bot: Bot) -> None:
                 for r in rows:
                     try:
                         ok = await send_match(bot, dict(r))
-                    except Exception:  # noqa: BLE001  — одно сообщение не должно ронять остальные
+                    except Exception:
                         log.exception("ошибка подготовки уведомления match=%s", r["id"])
                         ok = False
                     if not ok:
                         await pool.execute("UPDATE matches SET notified_at=NULL WHERE id=$1", r["id"])
-        except Exception:  # noqa: BLE001
+        except Exception:
             log.exception("ошибка цикла уведомлений")
         await asyncio.sleep(3)
 
@@ -436,7 +436,7 @@ async def main() -> None:
     dp = Dispatcher()
     dp.message.middleware(AdminOnly())
     dp.callback_query.middleware(AdminOnly())
-    members_cmd.setup(S["pool"], S["admins"], s.hash_salt)      # реестр участников (/members)
+    members_cmd.setup(S["pool"], S["admins"], s.hash_salt)
     dp.include_router(members_cmd.members_router)
     dp.include_router(router)
     await set_commands(bot)
