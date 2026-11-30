@@ -1,4 +1,3 @@
-"""Юзербот: слушает только перечисленные публичные чаты и передаёт сообщения в фильтр."""
 from __future__ import annotations
 
 import asyncio
@@ -59,8 +58,6 @@ class Userbot:
                 ref, item.get("title"), bool(item.get("enabled", True)), str(item["city"]) if item.get("city") else None)
 
     async def _entity_by_id(self, num: int):
-        """Чат по числовому id (в т.ч. приватный), если аккаунт в нём состоит.
-        Список диалогов читается только чтобы найти ЗАПРОШЕННЫЙ id; остальные диалоги отбрасываются."""
         wanted = {num} | ({int("-100" + str(num))} if num > 0 else set())
         for attempt in (0, 1):
             for pid in wanted:
@@ -79,7 +76,6 @@ class Userbot:
         raise ValueError("чат не найден среди диалогов аккаунта (вступите в него)")
 
     async def resolve_hub(self) -> None:
-        """Находит хаб-группу среди диалогов аккаунта (аккаунт должен в ней состоять)."""
         hid = self.routes["hub"]["chat_id"]
         self._numeric_refs.append(str(hid))
         self._dialogs_at = -1e9
@@ -144,7 +140,6 @@ class Userbot:
 
     @staticmethod
     async def _profile(msg) -> str | None:
-        """Ссылка на профиль автора. Для анонимных админов/каналов/ботов/удалённых — None."""
         sender = await msg.get_sender()
         if not isinstance(sender, User) or sender.deleted or sender.bot:
             return None
@@ -153,7 +148,6 @@ class Userbot:
 
     @staticmethod
     def _topic_id(msg) -> int | None:
-        """Номер топика в чате-форуме (для ссылки); в обычных чатах — None."""
         rt = getattr(msg, "reply_to", None)
         if rt is None or not getattr(rt, "forum_topic", False):
             return None
@@ -203,7 +197,6 @@ class Userbot:
         await self.handle(event.chat_id, event.message)
 
     async def gap_fill(self) -> None:
-        """Докачка пропущенного (после обрыва связи) — только по настроенным чатам, идемпотентно."""
         hours = int(self.cfg["defaults"]["backfill_hours"])
         for cid, src in list(self.sources.items()):
             try:
@@ -227,7 +220,6 @@ class Userbot:
                 log.warning("gap_fill chat=%s: %s", cid, type(e).__name__)
 
     async def publish_status(self) -> None:
-        """«Пульс» для команды /diag в боте."""
         hub_queue = await self.pool.fetchval("SELECT count(*) FROM messages WHERE hub_status='pending'") if self.routes["enabled"] else None
         await set_setting(self.pool, "userbot_status", {
             "ts": time.time(), "connected": len(self.sources), "total": self._total_enabled, **self.counters,
