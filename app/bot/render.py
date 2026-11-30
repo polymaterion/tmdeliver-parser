@@ -45,7 +45,7 @@ def fmt_date(m: dict) -> str:
 
 
 def render_match(i18n: I18n, lang: str, m: dict) -> str:
-    t = lambda k, **kw: i18n.t(lang, k, **kw)  # noqa: E731
+    t = lambda k, **kw: i18n.t(lang, k, **kw)
     lines = [t("notify-header", score=m["score"]), t("notify-category", category=t("cat-" + m["category"]))]
     route = route_text(m, lang)
     if route:
@@ -68,7 +68,7 @@ def render_match(i18n: I18n, lang: str, m: dict) -> str:
 
 def match_keyboard(i18n: I18n, lang: str, m: dict, verdict: str | None = None) -> Kb:
     """Ряд 1: [Полезно] [Не релевантно]; ряд 2: [Профиль] [Сообщение]."""
-    t = lambda k, **kw: i18n.t(lang, k, **kw)  # noqa: E731
+    t = lambda k, **kw: i18n.t(lang, k, **kw)
 
     def fb(code: str, key: str) -> Btn:
         label = t(key)
