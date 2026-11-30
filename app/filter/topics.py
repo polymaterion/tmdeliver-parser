@@ -18,13 +18,13 @@ from .normalize import extract_phones, skeleton, strip_speaker
 
 @dataclass
 class TopicResult:
-    topic: str | None = None           # jobs | housing | rides | None
+    topic: str | None = None
     score: int = 0
     scores: dict = field(default_factory=dict)
-    city: str | None = None            # spb | moscow | kazan | ... | None
-    city_source: str = "none"          # text | source | none
+    city: str | None = None
+    city_source: str = "none"
     reasons: list = field(default_factory=list)
-    note: str = ""                     # low | ambiguous | short | ""
+    note: str = ""
 
     def to_dict(self) -> dict:
         return {"topic": self.topic, "score": self.score, "scores": self.scores, "city": self.city,
@@ -76,7 +76,7 @@ class TopicEngine:
     def changed(self) -> bool:
         return bool(self.base_dir) and mtimes(self.base_dir) != self._mt
 
-    # ------------------------------------------------------------------
+
     def detect_city(self, tokens: list[str], default: str | None = None) -> tuple[str | None, str]:
         """СПб побеждает, если упомянут (город, метро или район); иначе другой город России из текста;
         иначе город чата-источника (default)."""
@@ -153,7 +153,7 @@ class TopicEngine:
             scores["housing"] = scores.get("housing", 0) + add
             reasons.append({"code": "housing.metro", "points": add, "match": "", "desc": "метро/район рядом"})
 
-        # поездки в/из Туркменистана — существующий фильтр попутчиков
+
         if self.tm is not None:
             tm = self.tm.analyze(text, now=now)
             if not tm.excluded and tm.gate and tm.score >= self.settings.get("rides_tm_min", 40):
