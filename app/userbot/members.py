@@ -15,8 +15,8 @@ from telethon import utils
 from telethon.errors import (ChannelPrivateError, ChatAdminRequiredError, FloodWaitError, UsernameInvalidError,
                              UsernameNotOccupiedError)
 from telethon.tl.functions.channels import GetFullChannelRequest, GetParticipantsRequest
-from telethon.tl.types import (Channel, ChannelParticipantAdmin, ChannelParticipantCreator, ChannelParticipantsAdmins,
-                               ChannelParticipantsSearch, ChatParticipantAdmin, ChatParticipantCreator, User)
+from telethon.tl.types import (Channel, ChannelParticipantAdmin, ChannelParticipantCreator, ChannelParticipantsSearch,
+                               ChatParticipantAdmin, ChatParticipantCreator, User)
 
 log = logging.getLogger("userbot.members")
 
@@ -169,7 +169,6 @@ class MembersWorker:
                 return await self.store.save(jid, status="paused", next_run_at=nxt, progress=cur)
             entity = await self._resolve(job["chat_ref"])
             if not cur.get("checked"):
-                await self._check_requester(entity, job["requested_by"])
                 cur["checked"] = True
                 await self.store.save(jid, chat_id=utils.get_peer_id(entity), chat_title=getattr(entity, "title", None) or job["chat_ref"])
             phases = {"members": ["members"], "messages": ["messages"], "all": ["members", "messages"]}[job["mode"]]
@@ -221,17 +220,6 @@ class MembersWorker:
                 if utils.get_peer_id(d.entity) == num or d.entity.id == abs(num):
                     return d.entity
         raise UserError("чат не найден среди диалогов аккаунта парсера (аккаунт должен состоять в чате)")
-
-    async def _check_requester(self, entity, requester_id: int) -> None:
-        """Реестр выдаём только админам/владельцу этого чата. Список админов Telegram отдаёт всегда."""
-        if isinstance(entity, Channel):
-            admins = await self.client.get_participants(entity, filter=ChannelParticipantsAdmins())
-            ids = {u.id for u in admins}
-        else:
-            users = await self.client.get_participants(entity)
-            ids = {u.id for u in users if isinstance(getattr(u, "participant", None), (ChatParticipantAdmin, ChatParticipantCreator))}
-        if requester_id not in ids:
-            raise UserError("вы не админ этого чата (или не видны среди его админов) — реестр выдаётся только админам")
 
     async def _pause(self) -> None:
         await self._sleep(self._rng(*PAUSE))
