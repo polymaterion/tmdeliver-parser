@@ -1,4 +1,4 @@
-## Türkmen dili
+
 lang-name = 🇹🇲 Türkmençe
 
 cmd-start-desc = Başla / kömek
@@ -12,10 +12,10 @@ cmd-lang-desc = Dili çalyşmak
 
 start-text =
     👋 Men açyk çatlaryňyzda tapylan Türkmenistana/Türkmenistandan ýolagçylyk bilen baglanyşykly bildirişleri iberýärin.
-    
+
     Her habarnamanyň aşagynda: «Habary aç», baha (peýdaly / ýerliksiz / gaýtalanma) we habarlaşma ýagdaýy bar.
     Awtora özüňiz, el bilen ýazarsyňyz.
-    
+
     Buýruklar: /settings, /sources, /add_source, /stats, /export, /test, /lang
 
 btn-profile = 👤 Profil
