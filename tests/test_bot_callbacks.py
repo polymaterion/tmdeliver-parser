@@ -64,7 +64,7 @@ def test_feedback_on_three_button_notification():
     assert len(c.answered) == 1 and len(c.edits) == 1
     rows = c.edits[0].inline_keyboard
     assert rows[0][0].text.startswith("✅") and not rows[0][1].text.startswith("✅")
-    assert [b.url for b in rows[1]] == ["https://t.me/c/1/2"]      # ссылки не тронуты, новых кнопок нет
+    assert [b.url for b in rows[1]] == ["https://t.me/c/1/2"]
     assert sum(len(r) for r in rows) == 3
 
 
@@ -80,8 +80,8 @@ def test_feedback_four_buttons_keeps_profile_link():
 @pytest.mark.parametrize("error", ["Bad Request: message is not modified", "BUTTON_USER_PRIVACY_RESTRICTED", "message to edit not found"])
 def test_telegram_rejecting_edit_does_not_hang(error):
     c = FakeCallback("fb:1:u", _three_button_markup(), edit_error=_bad(error))
-    asyncio.run(bm.cb_feedback(c))                 # исключение наружу не выходит
-    assert len(c.answered) == 1                    # на нажатие ответили — «часики» сняты
+    asyncio.run(bm.cb_feedback(c))
+    assert len(c.answered) == 1
 
 
 def test_old_removed_buttons_are_answered():
