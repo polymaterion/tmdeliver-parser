@@ -1,5 +1,3 @@
-"""Пересылка очереди в хаб-группу. Именно пересылка (forward), чтобы в целевых чатах осталась плашка
-«Переслано от …» с автором исходного сообщения. Для чатов с запретом пересылки — копия с шапкой."""
 from __future__ import annotations
 
 import asyncio
@@ -19,7 +17,6 @@ def copy_text(row) -> str:
     return "\n".join(head) + "\n\n" + row["text"]
 
 async def forward_one(ub, row) -> tuple[str, int]:
-    """-> ('forwarded'|'copied', id сообщения в хабе)."""
     src = ub.sources.get(row["chat_id"])
     if not src:
         raise LookupError("чат-источник сейчас не подключён")
