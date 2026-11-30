@@ -20,7 +20,7 @@ from app.common.members_export import build_csv, dup_groups
 
 log = logging.getLogger("bot.members")
 members_router = Router()
-_ST: dict = {}                    # pool, admins, salt — заполняется setup()
+_ST: dict = {}
 DEADLINE_DAYS = 30
 MAX_DAYS = 365
 DEFAULT_DAYS = 30
@@ -43,7 +43,7 @@ def setup(pool, admins: set[int], salt: str) -> None:
     _ST.update(pool=pool, admins=set(admins), salt=salt)
 
 
-# ---------------------------------------------------------------- разбор команды
+
 def parse_chat_ref(tok: str) -> str | None:
     t = tok.strip()
     if re.fullmatch(r"-?\d{5,}", t):
@@ -93,7 +93,7 @@ def parse_args(args: str | None) -> dict | str:
     return {"cmd": "new", "ref": ref, "mode": mode, "days": days, "hash_ids": hash_ids}
 
 
-# ---------------------------------------------------------------- работа с БД
+
 STATUS_RU = {"pending": "ждёт очереди", "running": "идёт", "paused": "пауза, продолжится сама", "done": "готово",
              "failed": "ошибка", "cancelled": "отменено"}
 MODE_RU = {"members": "участники", "messages": "авторы сообщений", "all": "участники + авторы"}
@@ -159,7 +159,7 @@ def csv_name(j) -> str:
     return f"members_{slug}_{datetime.now(timezone.utc).strftime('%Y%m%d')}.csv"
 
 
-# ---------------------------------------------------------------- команда
+
 async def _own_job(pool, uid: int, jid: int | None, statuses: tuple[str, ...]):
     if jid is not None:
         return await pool.fetchrow("SELECT * FROM member_jobs WHERE id=$1 AND requested_by=$2", jid, uid)
@@ -207,7 +207,7 @@ async def cmd_members(m: Message, command: CommandObject):
                    "Ход — /members status, файл придёт сюда.")
 
 
-# ---------------------------------------------------------------- доставка результата
+
 async def deliver_one(bot: Bot, pool, j) -> None:
     j = dict(j)
     prog = j["progress"] if isinstance(j["progress"], dict) else json.loads(j["progress"] or "{}")
@@ -240,8 +240,8 @@ async def members_notifier(bot: Bot) -> None:
                     if (await pool.fetchval("SELECT coalesce((progress->>'deliver_attempts')::int,0) FROM member_jobs WHERE id=$1", j["id"])) >= 5:
                         await pool.execute("UPDATE member_jobs SET delivered_at=now(), progress='{}' WHERE id=$1", j["id"])
                         await pool.execute("DELETE FROM member_rows WHERE job_id=$1", j["id"])
-            # страховка: невыданные данные не лежат дольше 3 дней
+
             await pool.execute("DELETE FROM member_rows WHERE job_id IN (SELECT id FROM member_jobs WHERE finished_at < now() - interval '3 days')")
-        except Exception:  # noqa: BLE001
+        except Exception:
             log.exception("ошибка доставки реестра")
         await asyncio.sleep(20)
