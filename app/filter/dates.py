@@ -8,18 +8,16 @@ from datetime import date, datetime, timedelta
 from .lexicon import Lexicons, compile_phrase
 from .normalize import skeleton
 
-
 @dataclass
 class DateHit:
     raw: str
-    kind: str  # exact | day_only | relative
+    kind: str
     day: int | None = None
     month: int | None = None
     year: int | None = None
     day2: int | None = None
     rel: str | None = None
     iso: str | None = None
-
 
 class DateExtractor:
     def __init__(self, patterns: dict, lex: Lexicons):
@@ -104,7 +102,6 @@ class DateExtractor:
                 except ValueError:
                     return None
         return d.isoformat()
-
 
 def primary(hits: list[DateHit], now: datetime) -> DateHit | None:
     dated = [h for h in hits if h.iso]
