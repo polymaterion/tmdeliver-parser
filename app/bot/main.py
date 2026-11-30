@@ -31,17 +31,14 @@ log = logging.getLogger("bot")
 router = Router()
 _SRC_RE = re.compile(r"^(?:https?://)?(?:t\.me/)?@?([A-Za-z][A-Za-z0-9_]{3,31})/?$")
 
-# глобальное состояние процесса (заполняется в main)
 S: dict = {}
-
 
 class AdminOnly(BaseMiddleware):
     async def __call__(self, handler, event, data):
         user = getattr(event, "from_user", None)
         if not user or user.id not in S["admins"]:
-            return None  # молча игнорируем посторонних
+            return None
         return await handler(event, data)
-
 
 async def lang_of(uid: int, code: str | None = None) -> str:
     row = await S["pool"].fetchrow("SELECT lang FROM bot_users WHERE user_id=$1", uid)
@@ -51,7 +48,6 @@ async def lang_of(uid: int, code: str | None = None) -> str:
     await S["pool"].execute("INSERT INTO bot_users(user_id, lang) VALUES($1,$2) ON CONFLICT DO NOTHING", uid, lang)
     return lang
 
-
 async def safe_edit_text(c: CallbackQuery, text: str, kb=None) -> None:
     """Правка сообщения без падений: «message is not modified» и прочие отказы Telegram не должны оставлять кнопку «висеть»."""
     try:
@@ -60,7 +56,6 @@ async def safe_edit_text(c: CallbackQuery, text: str, kb=None) -> None:
         if "not modified" not in str(e).lower():
             log.warning("edit_text отклонён: %s", str(e.message)[:100])
 
-
 async def safe_edit_markup(c: CallbackQuery, kb) -> None:
     try:
         await c.message.edit_reply_markup(reply_markup=kb)
@@ -68,18 +63,14 @@ async def safe_edit_markup(c: CallbackQuery, kb) -> None:
         if "not modified" not in str(e).lower():
             log.warning("edit_reply_markup отклонён: %s", str(e.message)[:100])
 
-
 def T(lang: str, key: str, /, **kw) -> str:
     return S["i18n"].t(lang, key, **kw)
 
-
-# ---------------------------------------------------------------- команды
 @router.message(Command("start", "help"))
 async def cmd_start(m: Message):
     await lang_of(m.from_user.id, m.from_user.language_code)
     lang = await lang_of(m.from_user.id)
     await m.answer(T(lang, "start-text"))
-
 
 async def settings_view(uid: int):
     lang = await lang_of(uid)
@@ -97,12 +88,10 @@ async def settings_view(uid: int):
     rows.append([Btn(text=T(lang, "btn-lang"), callback_data="set:lang")])
     return text, Kb(inline_keyboard=rows)
 
-
 @router.message(Command("settings"))
 async def cmd_settings(m: Message):
     text, kb = await settings_view(m.from_user.id)
     await m.answer(text, reply_markup=kb)
-
 
 @router.callback_query(F.data.startswith("set:"))
 async def cb_settings(c: CallbackQuery):
@@ -123,15 +112,12 @@ async def cb_settings(c: CallbackQuery):
     text, kb = await settings_view(c.from_user.id)
     await safe_edit_text(c, text, kb)
 
-
 def lang_keyboard() -> Kb:
     return Kb(inline_keyboard=[[Btn(text=S["i18n"].t(code, "lang-name"), callback_data=f"lang:{code}")] for code in S["i18n"].languages])
-
 
 @router.message(Command("lang"))
 async def cmd_lang(m: Message):
     await m.answer(T(await lang_of(m.from_user.id), "lang-choose"), reply_markup=lang_keyboard())
-
 
 @router.callback_query(F.data.startswith("lang:"))
 async def cb_lang(c: CallbackQuery):
@@ -142,8 +128,6 @@ async def cb_lang(c: CallbackQuery):
     text, kb = await settings_view(c.from_user.id)
     await safe_edit_text(c, text, kb)
 
-
-# ---------------------------------------------------------------- источники
 async def sources_view(uid: int):
     lang = await lang_of(uid)
     rows = await S["pool"].fetch("SELECT * FROM sources ORDER BY id")
@@ -159,12 +143,10 @@ async def sources_view(uid: int):
         kb.append([Btn(text=f"{state} {title[:40]}", callback_data=f"src:{r['id']}")])
     return "\n".join(lines), Kb(inline_keyboard=kb)
 
-
 @router.message(Command("sources"))
 async def cmd_sources(m: Message):
     text, kb = await sources_view(m.from_user.id)
     await m.answer(text, reply_markup=kb)
-
 
 @router.callback_query(F.data.startswith("src:"))
 async def cb_source(c: CallbackQuery):
@@ -175,7 +157,6 @@ async def cb_source(c: CallbackQuery):
     except TelegramBadRequest:
         pass
     await c.answer(T(await lang_of(c.from_user.id), "source-toggled"))
-
 
 @router.message(Command("add_source"))
 async def cmd_add_source(m: Message, command: CommandObject):
@@ -193,35 +174,29 @@ async def cmd_add_source(m: Message, command: CommandObject):
     await S["pool"].execute("INSERT INTO sources(ref, enabled, origin) VALUES($1, TRUE, 'bot') ON CONFLICT (ref) DO UPDATE SET enabled=TRUE", ref)
     await m.answer(T(lang, "add-source-ok"))
 
-
-# ---------------------------------------------------------------- оценки и статусы
 async def _match(mid: int) -> dict | None:
     r = await S["pool"].fetchrow("SELECT * FROM matches WHERE id=$1", mid)
     return dict(r) if r else None
 
-
 async def _verdict(mid: int, uid: int) -> str | None:
     return await S["pool"].fetchval("SELECT verdict FROM feedback WHERE match_id=$1 AND user_id=$2", mid, uid)
-
 
 @router.callback_query(F.data.startswith("fb:"))
 async def cb_feedback(c: CallbackQuery):
     _, mid, code = c.data.split(":")
     lang = await lang_of(c.from_user.id)
-    if code not in VERDICTS:              # старые уведомления с удалённой кнопкой «Дубликат»
+    if code not in VERDICTS:
         return await c.answer()
     if not await S["pool"].fetchval("SELECT 1 FROM matches WHERE id=$1", int(mid)):
         return await c.answer(T(lang, "no-match"))
     await S["pool"].execute(
         "INSERT INTO feedback(match_id,user_id,verdict) VALUES($1,$2,$3) ON CONFLICT (match_id,user_id) DO UPDATE SET verdict=$3, created_at=now()",
         int(mid), c.from_user.id, VERDICTS[code])
-    await c.answer(T(lang, "fb-saved"))   # сначала отвечаем — это снимает «часики» на кнопке
+    await c.answer(T(lang, "fb-saved"))
     kb = mark_verdict(c.message.reply_markup, S["i18n"], lang, VERDICTS[code])
     if kb is not None:
         await safe_edit_markup(c, kb)
 
-
-# ---------------------------------------------------------------- статистика, выгрузка, тест
 @router.message(Command("stats"))
 async def cmd_stats(m: Message):
     lang = await lang_of(m.from_user.id)
@@ -231,7 +206,6 @@ async def cmd_stats(m: Message):
     r = await p.fetchrow(q)
     fb = {x["verdict"]: x["n"] for x in await p.fetch("SELECT verdict, count(*) n FROM feedback WHERE created_at > now() - interval '7 days' GROUP BY 1")}
     await m.answer(T(lang, "stats-text", **dict(r), useful=fb.get("useful", 0), irrelevant=fb.get("irrelevant", 0)))
-
 
 @router.message(Command("diag"))
 async def cmd_diag(m: Message):
@@ -281,13 +255,11 @@ async def cmd_diag(m: Message):
                   "Темы за 24 ч: " + (", ".join(f"{TOPIC_TITLES.get(r['t'], 'не подошло')} {r['n']}" for r in tps) or "нет данных")]
     await m.answer("\n".join(lines))
 
-
 @router.message(Command("here"))
 async def cmd_here(m: Message):
     """Скрытая служебная команда: показывает id чата и топика (для config/routes.yml). В группе: /here@имя_бота."""
     thread = m.message_thread_id if m.is_topic_message else None
     await m.answer(f"chat_id: <code>{m.chat.id}</code>\nthread_id: <code>{thread if thread else '-'}</code>")
-
 
 @router.message(Command("export"))
 async def cmd_export(m: Message):
@@ -306,7 +278,6 @@ async def cmd_export(m: Message):
         w.writerow(list(r.values()))
     await m.answer_document(BufferedInputFile(buf.getvalue().encode("utf-8-sig"), "matches.csv"), caption=T(lang, "export-caption"))
 
-
 @router.message(Command("test"))
 async def cmd_test(m: Message, command: CommandObject):
     lang = await lang_of(m.from_user.id)
@@ -320,13 +291,10 @@ async def cmd_test(m: Message, command: CommandObject):
     out += "\n" + "\n".join(reason_line(S["i18n"], lang, r.to_dict()) for r in a.reasons)
     await m.answer(out)
 
-
-# ---------------------------------------------------------------- рассылка уведомлений
 @router.callback_query()
 async def cb_unknown(c: CallbackQuery):
     """Кнопки удалённых функций (например, «Контакт» в старых уведомлениях) — просто снимаем «часики»."""
     await c.answer()
-
 
 @router.error()
 async def on_error(event: ErrorEvent) -> bool:
@@ -335,13 +303,11 @@ async def on_error(event: ErrorEvent) -> bool:
     if cq:
         try:
             await cq.answer()
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
     return True
 
-
 _TAG = re.compile(r"<[^>]+>")
-
 
 async def _deliver(bot: Bot, uid: int, m: dict, lang: str):
     """Отправка с запасными вариантами: Telegram может отклонить кнопку «Профиль»
@@ -361,8 +327,7 @@ async def _deliver(bot: Bot, uid: int, m: dict, lang: str):
         except TelegramBadRequest as e:
             last = e
             log.warning("Telegram отклонил уведомление (%s): %s", name, str(e.message)[:120])
-    raise last  # type: ignore[misc]
-
+    raise last
 
 async def send_match(bot: Bot, m: dict) -> bool:
     delivered = False
@@ -380,12 +345,11 @@ async def send_match(bot: Bot, m: dict) -> bool:
                 log.warning("пользователь %s заблокировал бота или не начал диалог (/start)", uid)
                 delivered = True
                 break
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 log.warning("не удалось отправить уведомление match=%s: %s %s", m.get("id"), type(e).__name__, str(getattr(e, "message", e))[:120])
                 await asyncio.sleep(2)
         await asyncio.sleep(0.4)
     return delivered
-
 
 async def notifier(bot: Bot) -> None:
     pool, d = S["pool"], S["cfg"]["defaults"]
@@ -404,15 +368,14 @@ async def notifier(bot: Bot) -> None:
                 for r in rows:
                     try:
                         ok = await send_match(bot, dict(r))
-                    except Exception:  # noqa: BLE001  — одно сообщение не должно ронять остальные
+                    except Exception:
                         log.exception("ошибка подготовки уведомления match=%s", r["id"])
                         ok = False
                     if not ok:
                         await pool.execute("UPDATE matches SET notified_at=NULL WHERE id=$1", r["id"])
-        except Exception:  # noqa: BLE001
+        except Exception:
             log.exception("ошибка цикла уведомлений")
         await asyncio.sleep(3)
-
 
 async def set_commands(bot: Bot) -> None:
     names = ["start", "settings", "sources", "add_source", "stats", "diag", "export", "test", "lang"]
@@ -420,7 +383,6 @@ async def set_commands(bot: Bot) -> None:
         cmds = [BotCommand(command=n, description=S["i18n"].t(code, f"cmd-{n}-desc")) for n in names]
         await bot.set_my_commands(cmds, language_code=code)
     await bot.set_my_commands([BotCommand(command=n, description=S["i18n"].t(S["i18n"].default, f"cmd-{n}-desc")) for n in names])
-
 
 async def main() -> None:
     s = load_settings(need_bot=True)
@@ -436,7 +398,7 @@ async def main() -> None:
     dp = Dispatcher()
     dp.message.middleware(AdminOnly())
     dp.callback_query.middleware(AdminOnly())
-    members_cmd.setup(S["pool"], S["admins"], s.hash_salt)      # реестр участников (/members)
+    members_cmd.setup(S["pool"], S["admins"], s.hash_salt)
     dp.include_router(members_cmd.members_router)
     dp.include_router(router)
     await set_commands(bot)
@@ -450,7 +412,6 @@ async def main() -> None:
         if rtask:
             rtask.cancel()
         mtask.cancel()
-
 
 if __name__ == "__main__":
     asyncio.run(main())
