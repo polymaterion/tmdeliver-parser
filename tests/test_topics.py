@@ -1,4 +1,3 @@
-"""Темы (работа / жильё / попутчики и такси), города и маршрутизация. Тексты — обезличенные примеры."""
 import pytest
 
 from app.bot.routing import match_routes
