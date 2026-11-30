@@ -1,4 +1,3 @@
-"""python -m app.tools.export_feedback out.csv — выгрузка находок+оценок из БД для разбора и улучшения словарей."""
 import asyncio
 import csv
 import sys
