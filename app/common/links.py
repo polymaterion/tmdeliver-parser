@@ -8,7 +8,6 @@ def message_link(username: str | None, chat_id: int, message_id: int, topic_id: 
         return f"https://t.me/c/{s[4:]}/{mid}"
     return None
 
-
 def profile_link(username: str | None, user_id: int | None) -> str | None:
     """Ссылка на профиль автора: t.me/<username>, а без username — tg://user?id=<id>
     (откроется в Telegram, если это позволяют настройки приватности пользователя)."""
