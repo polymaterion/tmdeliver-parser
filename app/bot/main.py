@@ -433,6 +433,11 @@ async def main() -> None:
     S["pool"] = await create_pool(s.database_url)
     await migrate(S["pool"], s.migrations_dir)
     bot = Bot(s.bot_token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+    router_bot = (
+        Bot(s.hub_bot_token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+        if S["routes"]["enabled"] and s.hub_bot_token
+        else bot
+    )
     dp = Dispatcher()
     dp.message.middleware(AdminOnly())
     dp.callback_query.middleware(AdminOnly())
@@ -441,7 +446,7 @@ async def main() -> None:
     dp.include_router(router)
     await set_commands(bot)
     task = asyncio.create_task(notifier(bot))
-    rtask = asyncio.create_task(router_loop(bot, S["pool"], S["routes"], s.rules_dir)) if S["routes"]["enabled"] else None
+    rtask = asyncio.create_task(router_loop(router_bot, S["pool"], S["routes"], s.rules_dir)) if S["routes"]["enabled"] else None
     mtask = asyncio.create_task(members_cmd.members_notifier(bot))
     try:
         await dp.start_polling(bot)
@@ -450,6 +455,8 @@ async def main() -> None:
         if rtask:
             rtask.cancel()
         mtask.cancel()
+        if router_bot is not bot:
+            await router_bot.session.close()
 
 
 if __name__ == "__main__":
