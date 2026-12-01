@@ -29,6 +29,7 @@ class Settings:
     tg_api_hash: str = ""
     tg_session_path: str = "/secrets/userbot"
     bot_token: str = ""
+    hub_bot_token: str = ""
     admin_ids: list[int] = field(default_factory=list)
 
 
@@ -49,6 +50,7 @@ def load_settings(need_userbot: bool = False, need_bot: bool = False) -> Setting
         s.tg_session_path = _env("TG_SESSION_PATH", "/secrets/userbot")
     if need_bot:
         s.bot_token = _env("BOT_TOKEN", required=True)
+        s.hub_bot_token = _env("HUB_BOT_TOKEN")
         s.admin_ids = [int(x) for x in _env("ADMIN_IDS", required=True).replace(" ", "").split(",") if x]
     return s
 
