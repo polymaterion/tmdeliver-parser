@@ -1,0 +1,34 @@
+hub:
+  chat_id: null
+  interval_seconds: 3
+  max_age_hours: 24
+
+dedup_days: 14
+min_chars: 8
+
+router:
+  interval_seconds: 3
+  max_attempts: 3
+  unknown_city: skip
+
+routes:
+  - id: spb_jobs
+    topic: jobs
+    city: spb
+    dest:
+      chat_id: -1003094629828
+      thread_id: 101
+
+  - id: spb_housing
+    topic: housing
+    city: spb
+    dest:
+      chat_id: -1003094629828
+      thread_id: 100
+
+  - id: spb_rides
+    topic: rides
+    city: spb
+    dest:
+      chat_id: -1003094629828
+      thread_id: 2568
